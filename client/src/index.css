@@ -1,0 +1,156 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic colour tokens – values switch between light and dark theme */
+:root {
+  --app: #eae6df;
+  --panel: #ffffff;
+  --panel-2: #f0f2f5;
+  --hover: #f5f6f6;
+  --active: #f0f2f5;
+  --line: #e9edef;
+  --ink: #111b21;
+  --ink-2: #667781;
+  --icon: #54656f;
+  --chat: #efeae2;
+  --bubble-in: #ffffff;
+  --bubble-out: #d9fdd3;
+  --input: #ffffff;
+  --pattern: rgba(7, 94, 84, 0.07);
+  --system: #ffeecd;
+  --system-ink: #54656f;
+  --quote: rgba(11, 20, 26, 0.05);
+  color-scheme: light;
+}
+.dark {
+  --app: #0c1317;
+  --panel: #111b21;
+  --panel-2: #202c33;
+  --hover: #202c33;
+  --active: #2a3942;
+  --line: #222d34;
+  --ink: #e9edef;
+  --ink-2: #8696a0;
+  --icon: #aebac1;
+  --chat: #0b141a;
+  --bubble-in: #202c33;
+  --bubble-out: #005c4b;
+  --input: #2a3942;
+  --pattern: rgba(255, 255, 255, 0.035);
+  --system: #182229;
+  --system-ink: #ffd279;
+  --quote: rgba(0, 0, 0, 0.22);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-app: var(--app);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-hover: var(--hover);
+  --color-active: var(--active);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-icon: var(--icon);
+  --color-chat: var(--chat);
+  --color-bubble-in: var(--bubble-in);
+  --color-bubble-out: var(--bubble-out);
+  --color-input: var(--input);
+  --color-system: var(--system);
+  --color-system-ink: var(--system-ink);
+  --color-quote: var(--quote);
+  --color-primary: #075e54;
+  --color-brand: #00a884;
+  --color-brand-dark: #008069;
+  --color-accent: #25d366;
+  --color-tick: #53bdeb;
+  --color-danger: #ea0038;
+  --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, 'Noto Color Emoji', sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  @apply bg-app text-ink font-sans antialiased;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+
+/* Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(127, 127, 127, 0.35) transparent;
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(127, 127, 127, 0.35);
+  border-radius: 3px;
+}
+
+/* Chat wallpapers */
+.wallpaper-default {
+  background-color: var(--chat);
+  background-image: radial-gradient(var(--pattern) 1.3px, transparent 1.3px), radial-gradient(var(--pattern) 1.3px, transparent 1.3px);
+  background-size: 26px 26px;
+  background-position: 0 0, 13px 13px;
+}
+.wallpaper-plain { background-color: var(--chat); }
+.wallpaper-mint { background-color: #d6efe4; }
+.wallpaper-sky { background-color: #d4e6f4; }
+.wallpaper-sand { background-color: #f1e4cf; }
+.wallpaper-lavender { background-color: #e4dcf2; }
+.wallpaper-rose { background-color: #f4dcdc; }
+.wallpaper-slate { background-color: #cfd8dc; }
+.dark .wallpaper-mint { background-color: #0f2a22; }
+.dark .wallpaper-sky { background-color: #0e2233; }
+.dark .wallpaper-sand { background-color: #2a2318; }
+.dark .wallpaper-lavender { background-color: #211a30; }
+.dark .wallpaper-rose { background-color: #2c1a1c; }
+.dark .wallpaper-slate { background-color: #1b2429; }
+
+/* Animations */
+@keyframes highlight {
+  0%, 50% { filter: brightness(0.82); }
+  100% { filter: none; }
+}
+.msg-highlight > div { animation: highlight 1.6s ease; }
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+.animate-slide-up { animation: slide-up 0.22s ease-out; }
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in { animation: fade-in 0.15s ease-out; }
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.6); }
+  100% { box-shadow: 0 0 0 26px rgba(37, 211, 102, 0); }
+}
+.animate-pulse-ring { animation: pulse-ring 1.4s infinite; }
+@keyframes status-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.font-size-small { font-size: 13px; }
+.font-size-medium { font-size: 14.2px; }
+.font-size-large { font-size: 16px; }
+
+.safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+.no-select { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
