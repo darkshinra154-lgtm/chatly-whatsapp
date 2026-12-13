@@ -6,6 +6,16 @@ A full-stack messaging application (semester project) with real-time chat, group
 
 **Stack:** React 19 + Vite + Tailwind CSS 4 · Node.js + Express 5 · MongoDB + Mongoose · Socket.IO · WebRTC
 
+## 🎬 Demo video
+
+[![Chatly demo video (2:41)](docs/demo_thumbnail.jpg)](https://github.com/fat2004med/whatsapp_clone/releases/download/v1.0.0/Chatly_Demo.mp4)
+
+**[▶ Watch the demo (MP4, 1080p, 2:41)](https://github.com/fat2004med/whatsapp_clone/releases/download/v1.0.0/Chatly_Demo.mp4)** ·
+[English subtitles (SRT)](https://github.com/fat2004med/whatsapp_clone/releases/download/v1.0.0/Chatly_Demo.srt) ·
+[Release v1.0.0](https://github.com/fat2004med/whatsapp_clone/releases/tag/v1.0.0)
+
+The video shows the real app on a laptop and a phone side by side: sign-up, real-time chat with read receipts, message actions, photos, files and voice messages, groups, status updates, video calls, search, notifications and dark mode. The narration is an AI-generated version of my own voice.
+
 ---
 
 ## 📑 Contents
