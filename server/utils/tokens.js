@@ -41,11 +41,26 @@ function tokenFromHeaders(headers = {}, cookies) {
   const auth = headers.authorization || '';
   if (auth.startsWith('Bearer ')) return auth.slice(7);
   if (cookies && cookies[COOKIE_NAME]) return cookies[COOKIE_NAME];
-  if (headers.cookie) {
-    const cookie = require('cookie');
-    return cookie.parse(headers.cookie)[COOKIE_NAME] || null;
-  }
+  if (headers.cookie) return parseCookies(headers.cookie)[COOKIE_NAME] || null;
   return null;
+}
+
+/** Minimal cookie header parser (used for Socket.IO handshakes, where cookie-parser doesn't run). */
+function parseCookies(header = '') {
+  const out = {};
+  for (const part of header.split(';')) {
+    const i = part.indexOf('=');
+    if (i < 0) continue;
+    const key = part.slice(0, i).trim();
+    let value = part.slice(i + 1).trim();
+    if (value.startsWith('"') && value.endsWith('"')) value = value.slice(1, -1);
+    try {
+      out[key] = decodeURIComponent(value);
+    } catch {
+      out[key] = value;
+    }
+  }
+  return out;
 }
 
 const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex');
@@ -72,4 +87,5 @@ module.exports = {
   randomToken,
   signMediaToken,
   verifyMediaToken,
+  parseCookies,
 };

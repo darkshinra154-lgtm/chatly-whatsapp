@@ -91,4 +91,4 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const pngBuffer = () => sharp({ create: { width: 64, height: 64, channels: 3, background: '#25D366' } }).png().toBuffer();
 
-module.exports = { startServer, stopServer, api, createUser, authed, connectSocket, emit, once, wait, pngBuffer };
+module.exports = { url: () => baseUrl, startServer, stopServer, api, createUser, authed, connectSocket, emit, once, wait, pngBuffer };

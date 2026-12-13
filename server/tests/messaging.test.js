@@ -18,6 +18,18 @@ after(async () => {
   await h.stopServer();
 });
 
+test('browsers can connect with the httpOnly login cookie', async () => {
+  const { io: ioClient } = require('socket.io-client');
+  const login = await h.api().post('/api/auth/login').send({ identifier: A.email, password: A.password });
+  const cookie = login.headers['set-cookie'][0].split(';')[0];
+  const s = await new Promise((resolve, reject) => {
+    const c = ioClient(h.url(), { transports: ['websocket'], extraHeaders: { cookie }, forceNew: true, reconnection: false });
+    c.once('ready', () => resolve(c));
+    c.once('connect_error', reject);
+  });
+  s.close();
+});
+
 test('socket connection without a valid token is rejected', async () => {
   await assert.rejects(h.connectSocket('invalid'), /unauthorized/);
 });
