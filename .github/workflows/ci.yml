@@ -69,3 +69,58 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  e2e-dev:
+    name: "Two users chat via npm run dev (${{ matrix.os }})"
+    needs: server
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2022]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start MongoDB (Linux)
+        if: runner.os == 'Linux'
+        run: docker run -d -p 27017:27017 --name mongo mongo:7
+      - name: Start MongoDB (Windows, preinstalled service)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-Service -Name MongoDB -StartupType Manual
+          Start-Service MongoDB
+          Get-Service MongoDB
+      - name: Install exactly like the README (npm run install:all)
+        run: npm run install:all
+      - name: Create server/.env from the example, like the README
+        shell: bash
+        run: |
+          cp server/.env.example server/.env
+          sed -i.bak "s/^JWT_SECRET=.*/JWT_SECRET=$(node -e "console.log(require('crypto').randomBytes(48).toString('hex'))")/" server/.env
+      - name: Start the app with npm run dev
+        shell: bash
+        run: |
+          nohup npm run dev > dev.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:5173/api/health >/dev/null && break; sleep 2; done
+          curl -sf http://localhost:5173/api/health
+      - name: Two separate browsers register and chat
+        shell: bash
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install chromium
+          python e2e/two_users_chat.py
+      - name: Show app log
+        if: always()
+        shell: bash
+        run: tail -n 80 dev.log || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-failure-${{ matrix.os }}
+          path: e2e-failure-*.png
