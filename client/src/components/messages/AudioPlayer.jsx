@@ -65,6 +65,7 @@ export default function AudioPlayer({ src, duration: knownDuration, voice = fals
   };
 
   const pct = duration ? Math.min(100, (time / duration) * 100) : 0;
+  const bars = Array.from({ length: 34 }, (_, i) => 26 + ((i * 73 + 31) % 64)); // deterministic 26–89% heights
 
   return (
     <div className="flex w-[260px] max-w-full items-center gap-2.5 py-1 sm:w-[300px]">
@@ -81,7 +82,13 @@ export default function AudioPlayer({ src, duration: knownDuration, voice = fals
       <button onClick={toggle} className="grid h-9 w-9 shrink-0 place-items-center text-icon" aria-label={playing ? 'Pause' : 'Play'}>
         {playing ? <Pause size={26} fill="currentColor" /> : <Play size={26} fill="currentColor" />}
       </button>
-      <div className="min-w-0 flex-1">
+      <div className="relative h-6 min-w-0 flex-1">
+        <div className="flex h-full items-center gap-[2px] overflow-hidden" aria-hidden="true">
+          {bars.map((h, i) => {
+            const filled = (i / bars.length) * 100 <= pct;
+            return <span key={i} className="w-[3px] shrink-0 rounded-full" style={{ height: `${h}%`, background: filled ? '#00a884' : 'rgba(127,127,127,.35)' }} />;
+          })}
+        </div>
         <input
           type="range"
           min="0"
@@ -90,10 +97,9 @@ export default function AudioPlayer({ src, duration: knownDuration, voice = fals
           value={pct}
           onChange={seek}
           aria-label="Seek"
-          className="h-1 w-full cursor-pointer accent-brand"
-          style={{ background: `linear-gradient(to right, #00a884 ${pct}%, rgba(127,127,127,.35) ${pct}%)`, borderRadius: 4, appearance: 'none' }}
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         />
-        <div className="mt-1 flex justify-between text-[11px] text-ink-2">
+        <div className="mt-0.5 flex justify-between text-[11px] text-ink-2">
           <span>{formatDuration(playing || time ? time : duration)}</span>
           {playing && (
             <button onClick={cycleRate} className="rounded-full bg-black/10 px-1.5 font-semibold dark:bg-white/10">

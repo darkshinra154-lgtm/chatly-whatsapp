@@ -60,7 +60,9 @@ export default function CallsSection() {
                     <div className="min-w-0 flex-1">
                       <div className={`truncate text-[16px] ${missed ? 'text-danger' : ''}`}>{c.peer?.name}</div>
                       <div className="flex items-center gap-1.5 text-[13px] text-ink-2">
-                        <DirIcon size={14} className={missed ? 'text-danger' : c.status === 'completed' ? 'text-brand' : ''} />
+                        <span className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full ${missed ? 'bg-danger/10 text-danger' : c.status === 'completed' ? 'bg-brand/10 text-brand' : 'bg-ink-2/10 text-ink-2'}`}>
+                          <DirIcon size={11} strokeWidth={2.2} />
+                        </span>
                         {listTime(c.startedAt)}
                         {c.status === 'completed' && ` · ${formatDuration(c.duration)}`}
                         {c.status === 'rejected' && ' · Declined'}
