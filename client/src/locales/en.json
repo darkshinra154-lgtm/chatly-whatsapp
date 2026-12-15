@@ -494,7 +494,6 @@
   "chat.exitNote": "You will no longer receive messages from this group.",
   "chat.unfollowConfirm": "Unfollow «{name}»?",
   "chat.unfollowNote": "You will no longer see their updates.",
-  "chat.unfollow": "إلغاء المتابعة",
   "chat.deleteChannelConfirm": "Delete «{name}»?",
   "chat.deleteChannelNote": "The channel and its posts will be removed for everyone.",
   "chat.unpinChat": "Unpin conversation",
@@ -610,17 +609,5 @@
   "calls.noAnswer": "No reply",
   "calls.callAria": "{kind} Call {name}",
   "status.caption": "Post comment",
-  "status.updatesCount": "{n} Update · {time}",
-  "status.privacyNote": "حالتك مرئية لـ {audience} افتراضياً (الإعدادات ← الخصوصية).",
-  "status.audienceChats": "الجميع الذين تتحدث معهم",
-  "status.audienceContacts": "جهات اتصالك",
-  "channels.descriptionHint": "يرى المتابعون هذا في دليل القنوات.",
-  "newchat.searchUsers": "ابحث بالاسم أو اسم المستخدم",
-  "newchat.noContacts": "لم يتم العثور على جهات اتصال",
-  "notifSettings.allow": "السماح",
-  "profile.nameRequired": "الاسم مطلوب",
-  "security.minChars": "8 أحرف على الأقل",
-  "security.lettersNumbers": "استخدم أحرفًا وأرقامًا",
-  "security.passwordsDontMatch": "كلمتا المرور غير متطابقتين",
-  "settings.languageCurrent": "العربية"
+  "status.updatesCount": "{n} Update · {time}"
 }
