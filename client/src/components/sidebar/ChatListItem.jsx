@@ -3,6 +3,7 @@ import { BellOff, Pin, ChevronDown, Archive, ArchiveRestore, PinOff, Bell, Trash
 import { Avatar, Menu } from '../common/ui';
 import { Ticks } from '../messages/Ticks';
 import { listTime, messagePreview } from '../../utils/format';
+import { t } from '../../i18n';
 
 function ChatListItem({ conv, active, meId, typing, onOpen, onAction }) {
   const last = conv.lastMessage;
@@ -10,12 +11,12 @@ function ChatListItem({ conv, active, meId, typing, onOpen, onAction }) {
   const typers = conv.type === 'channel' ? [] : Object.values(typing || {});
   let preview;
   if (typers.length) {
-    const t = typers[0];
-    const verb = t.kind === 'recording' ? 'recording audio…' : 'typing…';
+    const typer = typers[0];
+    const verb = typer.kind === 'recording' ? t('chat.recording') : t('chat.typing');
     preview = (
       <span className="flex items-center gap-1 text-brand">
-        {t.kind === 'recording' && <Mic size={14} />}
-        {conv.type === 'group' ? `${t.name.split(' ')[0]} is ${verb}` : verb}
+        {typer.kind === 'recording' && <Mic size={14} />}
+        {conv.type === 'group' ? t('chat.userTyping', { name: typer.name.split(' ')[0], verb }) : verb}
       </span>
     );
   } else if (last) {
@@ -30,7 +31,7 @@ function ChatListItem({ conv, active, meId, typing, onOpen, onAction }) {
         </span>
       </span>
     );
-  } else preview = conv.type === 'group' ? <span>{conv.description || 'Group created'}</span> : <span className="italic">Start chatting</span>;
+  } else preview = conv.type === 'group' ? <span>{conv.description || t('list.groupCreated')}</span> : <span className="italic">{t('list.startChat')}</span>;
 
   return (
     <div
@@ -58,16 +59,16 @@ function ChatListItem({ conv, active, meId, typing, onOpen, onAction }) {
           <span onClick={(e) => e.stopPropagation()} className="shrink-0 opacity-100 md:w-0 md:overflow-hidden md:opacity-0 md:transition-all md:group-hover:w-6 md:group-hover:opacity-100">
             <Menu
               trigger={
-                <button aria-label="Chat options" className="grid h-6 w-6 place-items-center text-icon">
+                <button aria-label={t('list.chatOptions')} className="grid h-6 w-6 place-items-center text-icon">
                   <ChevronDown size={18} />
                 </button>
               }
               items={[
-                conv.archived ? { label: 'Unarchive chat', icon: ArchiveRestore, onClick: () => onAction(conv.id, 'unarchive') } : { label: 'Archive chat', icon: Archive, onClick: () => onAction(conv.id, 'archive') },
-                !conv.archived && (conv.pinned ? { label: 'Unpin chat', icon: PinOff, onClick: () => onAction(conv.id, 'unpin') } : { label: 'Pin chat', icon: Pin, onClick: () => onAction(conv.id, 'pin') }),
-                conv.muted ? { label: 'Unmute notifications', icon: Bell, onClick: () => onAction(conv.id, 'unmute') } : { label: 'Mute notifications', icon: BellOff, onClick: () => onAction(conv.id, 'mute') },
-                conv.unreadCount > 0 && { label: 'Mark as read', icon: CheckCheck, onClick: () => onAction(conv.id, 'read') },
-                conv.type === 'private' && { label: 'Delete chat', icon: Trash2, danger: true, onClick: () => onAction(conv.id, 'delete') },
+                conv.archived ? { label: t('common.unarchive'), icon: ArchiveRestore, onClick: () => onAction(conv.id, 'unarchive') } : { label: t('common.archive'), icon: Archive, onClick: () => onAction(conv.id, 'archive') },
+                !conv.archived && (conv.pinned ? { label: t('common.unpin'), icon: PinOff, onClick: () => onAction(conv.id, 'unpin') } : { label: t('common.pin'), icon: Pin, onClick: () => onAction(conv.id, 'pin') }),
+                conv.muted ? { label: t('chat.unmuteNotifications'), icon: Bell, onClick: () => onAction(conv.id, 'unmute') } : { label: t('chat.muteNotifications'), icon: BellOff, onClick: () => onAction(conv.id, 'mute') },
+                conv.unreadCount > 0 && { label: t('list.markRead'), icon: CheckCheck, onClick: () => onAction(conv.id, 'read') },
+                conv.type === 'private' && { label: t('chat.deleteChat'), icon: Trash2, danger: true, onClick: () => onAction(conv.id, 'delete') },
               ]}
             />
           </span>

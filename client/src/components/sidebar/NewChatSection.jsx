@@ -5,6 +5,7 @@ import { useUI } from '../../context/UIContext';
 import { useDebounce } from '../../hooks';
 import { userApi } from '../../services/api';
 import { Avatar, EmptyState, SearchInput, SectionHeader, Skeleton } from '../common/ui';
+import { t } from '../../i18n';
 
 export default function NewChatSection({ onBack, onNewGroup }) {
   const chat = useChatActions();
@@ -37,22 +38,22 @@ export default function NewChatSection({ onBack, onNewGroup }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <SectionHeader title="New chat" onBack={onBack} />
-      <SearchInput value={q} onChange={setQ} placeholder="Search name, username, email or phone" autoFocus />
+      <SectionHeader title={t('nav.newChat')} onBack={onBack} />
+      <SearchInput value={q} onChange={setQ} placeholder={t('newchat.searchPlaceholder')} autoFocus />
       <div className="min-h-0 flex-1 overflow-y-auto">
         {!q && (
           <button onClick={onNewGroup} className="flex w-full items-center gap-4 px-4 py-3 hover:bg-hover">
             <span className="grid h-12 w-12 place-items-center rounded-full bg-brand text-white">
               <Users size={22} />
             </span>
-            <span className="text-[16px]">New group</span>
+            <span className="text-[16px]">{t('newchat.newGroup')}</span>
           </button>
         )}
-        <div className="px-6 pt-4 pb-2 text-[13px] font-medium tracking-wide text-brand uppercase">People on Chatly</div>
+        <div className="px-6 pt-4 pb-2 text-[13px] font-medium tracking-wide text-brand uppercase">{t('newchat.people')}</div>
         {users === null ? (
           <Skeleton rows={6} />
         ) : users.length === 0 ? (
-          <EmptyState icon={UserSearch} title="No people found" text={q ? 'Try a different name, username, or the full email/phone number.' : 'Nobody else has registered yet. Invite a friend!'} />
+          <EmptyState icon={UserSearch} title={t('newchat.noPeople')} text={q ? t('newchat.tryDifferent') : t('newchat.nobodyYet')} />
         ) : (
           users.map((u) => (
             <button key={u.id} disabled={busy === u.id} onClick={() => start(u)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-hover disabled:opacity-60">

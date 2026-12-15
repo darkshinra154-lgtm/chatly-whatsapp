@@ -3,6 +3,7 @@ import { Check, Send } from 'lucide-react';
 import { useChatActions, useSortedConversations } from '../../context/ChatContext';
 import { useUI } from '../../context/UIContext';
 import { Avatar, Button, Modal, SearchInput } from '../common/ui';
+import { t } from '../../i18n';
 
 export default function ForwardModal({ message, onClose }) {
   const chat = useChatActions();
@@ -12,7 +13,7 @@ export default function ForwardModal({ message, onClose }) {
   const [selected, setSelected] = useState([]);
   const [busy, setBusy] = useState(false);
 
-  const toggle = (id) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : s.length >= 5 ? (ui.toast('You can forward to up to 5 chats'), s) : [...s, id]));
+  const toggle = (id) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : s.length >= 5 ? (ui.toast(t('forward.limit')), s) : [...s, id]));
   const filtered = list.filter((c) => c.name.toLowerCase().includes(q.toLowerCase()));
 
   const send = async () => {
@@ -31,16 +32,16 @@ export default function ForwardModal({ message, onClose }) {
     <Modal
       open
       onClose={onClose}
-      title="Forward message to"
+      title={t("forward.title")}
       padded={false}
       footer={
         <Button onClick={send} disabled={!selected.length} loading={busy}>
-          <Send size={16} /> Forward{selected.length ? ` (${selected.length})` : ''}
+          <Send size={16} /> {t('forward.button')}{selected.length ? ` (${selected.length})` : ''}
         </Button>
       }
     >
       <div className="pt-3">
-        <SearchInput value={q} onChange={setQ} placeholder="Search chats" />
+        <SearchInput value={q} onChange={setQ} placeholder={t("forward.search")} />
       </div>
       <div className="max-h-[50vh] overflow-y-auto">
         {filtered.map((c) => {
@@ -54,7 +55,7 @@ export default function ForwardModal({ message, onClose }) {
             </button>
           );
         })}
-        {!filtered.length && <p className="p-6 text-center text-sm text-ink-2">No chats found</p>}
+        {!filtered.length && <p className="p-6 text-center text-sm text-ink-2">{t('forward.none')}</p>}
       </div>
     </Modal>
   );

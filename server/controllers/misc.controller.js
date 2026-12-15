@@ -1,5 +1,5 @@
 /** Notifications, calls history, global search and uploads. */
-const { isValidObjectId } = require('mongoose');
+const { isValidObjectId } = require('../services/jsondb');
 const env = require('../config/env');
 const { Notification, Call, User } = require('../models');
 const { notFound } = require('../utils/AppError');

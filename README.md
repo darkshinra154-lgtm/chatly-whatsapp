@@ -1,334 +1,357 @@
-# 💬 Chatly – WhatsApp-inspired Real-Time Messaging App
+# 💬 شاتلي (Chatly) — تطبيق مراسلة فورية مستوحى من واتساب
 
-A full-stack messaging application (semester project) with real-time chat, groups, media sharing, voice messages, 24-hour status updates, notifications and **WebRTC voice/video calls**. It works on desktop, tablet and mobile browsers, in light and dark mode.
+تطبيق مراسلة متكامل (مشروع فصلي) يشمل محادثات فورية، مجموعات، مشاركة الوسائط، الرسائل الصوتية، حالات تختفي بعد 24 ساعة، إشعارات، و**مكالمات صوت وفيديو عبر WebRTC**. يعمل على المتصفح (كمبيوتر، تابلت، موبايل) في الوضع الفاتح والداكن.
 
-> Chatly has its own name and logo. It copies WhatsApp's *experience*, not its proprietary assets.
+> شاتلي له اسمه وشعاره الخاص. يستنسخ *تجربة* واتساب، لا أصوله الخاصة.
 
-**Stack:** React 19 + Vite + Tailwind CSS 4 · Node.js + Express 5 · MongoDB + Mongoose · Socket.IO · WebRTC
+**التقنيات:** React 19 + Vite + Tailwind CSS 4 · Node.js + Express 5 · **قاعدة بيانات ملفات JSON** (بدون MongoDB) · Socket.IO · WebRTC
 
-## 🎬 Demo video
+## 🌍 اللغات
 
-[![Chatly demo video (2:41)](docs/demo_thumbnail.jpg)](https://github.com/fat2004med/whatsapp_clone/releases/download/v1.0.0/Chatly_Demo.mp4)
+- **العربية هي اللغة الافتراضية** للواجهة، مع دعم كامل للاتجاه من اليمين إلى اليسار (RTL).
+- يدعم شاتلي **50 لغة** من جميع أنحاء العالم. يتم **اكتشاف لغة الجهاز تلقائياً** عند أول تشغيل، ويمكن تغيير اللغة في أي وقت من **الإعدادات ← اللغة**.
+- نصوص كل لغة مخزّنة في ملف JSON مستقل تحت `client/src/locales/<اللغة>.json`.
+- لترجمة جميع نصوص الموقع حرفياً إلى أي لغة (أو تحديث الترجمات بعد إضافة نصوص جديدة)، شغّل:
 
-**[▶ Watch the demo (MP4, 1080p, 2:41)](https://github.com/fat2004med/whatsapp_clone/releases/download/v1.0.0/Chatly_Demo.mp4)** ·
-[English subtitles (SRT)](https://github.com/fat2004med/whatsapp_clone/releases/download/v1.0.0/Chatly_Demo.srt) ·
-[Release v1.0.0](https://github.com/fat2004med/whatsapp_clone/releases/tag/v1.0.0)
+```bash
+npm run language            # يترجم كل النصوص الناقصة إلى كل اللغات المدعومة
+npm run language -- --lang=es   # لغة واحدة فقط (الإسبانية مثلاً)
+npm run language -- --force     # إعادة ترجمة كل النصوص حتى الموجودة
+npm run language -- --list      # عرض اللغات المتاحة وحالة ترجمتها
+```
 
-The video shows the real app on a laptop and a phone side by side: sign-up, real-time chat with read receipts, message actions, photos, files and voice messages, groups, status updates, video calls, search, notifications and dark mode. The narration is an AI-generated version of my own voice.
+الأمر يكتشف النصوص الجديدة من الكتالوج العربي (`client/src/i18n/ar.json`) وينشئ/يحدّث ملفات اللغات تلقائياً عبر خدمات ترجمة مجانية (Google ثم MyLanguage كاحتياطي).
 
----
+## 🎬 فيديو العرض التوضيحي
 
-## 📑 Contents
-1. [Features](#-features)
-2. [Project structure](#-project-structure)
-3. [Requirements](#-requirements)
-4. [Database setup (MongoDB)](#-database-setup-mongodb)
-5. [Installation & running on Windows](#-installation--running-windows-1011)
-6. [Testing on your phone](#-testing-on-your-phone)
-7. [Calls, STUN & TURN](#-calls-stun--turn)
-8. [Running the tests](#-running-the-tests)
-9. [Production build & deployment](#-production-build--deployment)
-10. [Architecture](#-architecture)
-11. [Security](#-security)
-12. [Known limitations](#-known-limitations)
-13. [Troubleshooting](#-troubleshooting)
+[![فيديو عرض شاتلي (2:41)](docs/demo_thumbnail.jpg)](https://github.com/fat2004med/whatsapp_clone/releases/download/v1.0.0/Chatly_Demo.mp4)
 
-Full REST and Socket.IO reference: **[docs/API.md](docs/API.md)**
+**[▶ مشاهدة العرض (MP4, 1080p, 2:41)](https://github.com/fat2004med/whatsapp_clone/releases/download/v1.0.0/Chatly_Demo.mp4)**
 
 ---
 
-## ✨ Features
+## 📑 المحتويات
 
-| Module | What works |
+1. [المميزات](#-المميزات)
+2. [بنية المشروع](#-بنية-المشروع)
+3. [المتطلبات](#-المتطلبات)
+4. [التثبيت والتشغيل على ويندوز](#-التثبيت-والتشغيل-ويندوز-1011)
+5. [التجربة على الهاتف](#-التجربة-على-الهاتف)
+6. [المكالمات و STUN و TURN](#-المكالمات-و-stun-و-turn)
+7. [الأوامر المتاحة](#-الأوامر-المتاحة)
+8. [تشغيل الاختبارات](#-تشغيل-الاختبارات)
+9. [بناء الإنتاج والنشر](#-بناء-الإنتاج-والنشر)
+10. [بنية النظام](#-بنية-النظام)
+11. [قاعدة بيانات ملفات JSON](#-قاعدة-بيانات-ملفات-json)
+12. [الأمان](#-الأمان)
+13. [حدود معروفة](#-حدود-معروفة)
+14. [حل المشاكل](#-حل-المشاكل)
+
+مرجع REST و Socket.IO الكامل: **[docs/API.md](docs/API.md)**
+
+---
+
+## ✨ المميزات
+
+| الوحدة | ما يعمل |
 |---|---|
-| **Authentication** | Register (name, email, phone, password, confirm, optional photo) · login with **email or phone** · JWT in an **httpOnly cookie** · logout · **logout from all devices** · forgot password + **time-limited reset link** (15 min, single use) · change password · protected routes |
-| **Profile** | Photo, name, username, phone, email, about, online status, last seen, member-since date · view other users' profiles |
-| **Privacy** | Last seen / online / profile photo / about: *Everyone · My contacts · Nobody* · read receipts on/off · default status audience. Enforced **on the server**. |
-| **1-to-1 chat** | Real-time text & emoji · timestamps · **sent ✓ / delivered ✓✓ / read (blue) ✓✓** · typing & "recording audio" indicators · online/last seen · unread counters · date separators · **paginated history** (infinite scroll) · scroll-to-latest · history persists after refresh · drafts kept per chat |
-| **Message actions** | Reply (quoted) · forward (up to 5 chats) · edit (15 min) · delete for me / for everyone (2 days) · copy · ⭐ star + starred list · emoji reactions · message info (who read/received) · retry failed messages |
-| **Groups** | Create with name, picture, description · add / remove members · leave · promote / dismiss admins · admin-only settings (*only admins can send*, *only admins can edit info*) · member list · system messages ("Ali added Sara") · delivery/read ticks for groups |
-| **Media** | Images (JPG/PNG/WEBP/GIF), videos (MP4/WebM/MOV), PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, ZIP, TXT/CSV, audio · previews with captions · **upload progress** · image viewer · video & audio playback · document download · **magic-byte validation** · size limits · images compressed + thumbnails (sharp) · optional **Cloudinary** |
-| **Voice messages** | Record via MediaRecorder · live level meter & timer · stop / cancel / **preview** / send · player with seek, duration and 1×/1.5×/2× speed |
-| **Calls** | **1-to-1 voice and video calls (WebRTC)** · incoming call screen with ringtone · accept / reject / end · mute · camera on/off · switch camera · call timer · minimise · reconnect & "connection lost" handling · missed-call notifications · **call history** |
-| **Status** | Text (coloured background), image and video statuses · viewer with progress bars, tap/arrow navigation, pause · rings for unseen/seen · viewer list & count · delete · reply to a status · audience setting · **expires after 24 h** (MongoDB TTL index + cleanup job) |
-| **Search** | Debounced global search: chats, groups, people (name/username, exact email/phone) and **message text** – only in your own chats · in-chat search · click a result to jump to the message |
-| **Notifications** | In-app list with unread badge, timestamps, mark read / all read, remove, clear · grouped "3 new messages" · toasts · sound · **browser notifications** (with permission) for messages, group messages, missed calls, group invites |
-| **Chat management** | Archive / unarchive · pin (max 3) / unpin · mute (8 h / 1 week / always) / unmute · clear chat · delete chat (for you) · filters: All / Unread / Groups |
-| **Settings** | Profile · privacy · notifications · **light / dark / system theme** · 8 chat wallpapers · font size · Enter-to-send · change password · log out / log out everywhere |
-| **UI/UX** | WhatsApp-Web-style two-pane desktop layout + nav rail · mobile single-screen with bottom tabs and back button (Android back button works) · long-press bottom sheet on phones · skeleton loaders · empty and error states · confirm dialogs · toasts · lazy-loaded routes |
+| **المصادقة** | تسجيل (الاسم، البريد، الهاتف، كلمة المرور، الصورة) · تسجيل دخول بالبريد **أو الهاتف** · JWT في كوكي httpOnly · تسجيل الخروج · **خروج من كل الأجهزة** · استعادة كلمة المرور برابط محدود المدة (15 دقيقة، استخدام واحد) · تغيير كلمة المرور · حماية المسارات |
+| **الملف الشخصي** | الصورة، الاسم، اسم المستخدم، الهاتف، البريد، النبذة، حالة الاتصال، آخر ظهور، تاريخ الانضمام · عرض ملفات المستخدمين الآخرين |
+| **الخصوصية** | آخر ظهور / الاتصال / الصورة / النبذة: *الجميع · جهات اتصالي · لا أحد* · إيصالات القراءة · جمهور الحالة الافتراضي — مفروضة **على الخادم** |
+| **المحادثة الفردية** | نص ورموز تعبيرية فورية · أوقات · **أُرسلت ✓ / وصلت ✓✓ / قُرئت (زرقاء) ✓✓** · مؤشرات الكتابة وتسجيل الصوت · المتصل الآن/آخر ظهور · عدّاد غير المقروء · فواصل التواريخ · **سجل مقسّم بتحميل تدريجي** · المسودات لكل محادثة |
+| **إجراءات الرسائل** | **الرد بالسحب أو الضغط الطويل** (اقتباس) · إعادة توجيه (حتى 5 محادثات) · تعديل (15 دقيقة) · حذف بالنسبة لي / للجميع (يومان) · نسخ · ⭐ تمييز بنجمة + قائمة المميزة · تفاعلات إيموجي · معلومات الرسالة (من قرأ/استلم) · إعادة إرسال الرسائل الفاشلة |
+| **المجموعات** | إنشاء بالاسم والصورة والوصف · إضافة/إزالة أعضاء · الخروج · تعيين/إعفاء المشرفين · إعدادات المشرفين فقط (من يرسل، من يعدّل المعلومات) · قائمة الأعضاء · رسائل النظام · علامات الوصول/القراءة |
+| **الوسائط** | صور (JPG/PNG/WEBP/GIF)، فيديو (MP4/WebM/MOV)، PDF و DOC و XLS و PPT و ZIP و TXT و CSV وصوت · معاينة مع تعليق · **شريط تقدم الرفع** · عارض صور · تشغيل فيديو وصوت · تنزيل المستندات · **تحقق من البايتات السحرية** · حدود حجم · ضغط الصور مع مصغرات (sharp) · **Cloudinary** اختياري |
+| **الرسائل الصوتية** | تسجيل عبر MediaRecorder · مقياس مستوى ومؤقت مباشر · إيقاف/إلغاء/**معاينة**/إرسال · مشغّل مع تقديم ومدة وسرعات 1×/1.5×/2× |
+| **المكالمات** | **مكالمات صوت وفيديو فردية (WebRTC)** · شاشة مكالمة واردة مع رنين · قبول/رفض/إنهاء · كتم · كاميرا · تبديل الكاميرا · مؤقت · تصغير · إعادة الاتصال ومعالجة الانقطاع · إشعارات المكالمات الفائتة · **سجل المكالمات** |
+| **الحالات** | حالات نصية (خلفية ملونة) وصور وفيديو · عارض بأشرطة تقدم وتنقل باللمس والأسهم · إيقاف مؤقت · حلقات مشاهدة · قائمة المشاهدين وعددهم · حذف · الرد على حالة · إعداد الجمهور · **تنتهي بعد 24 ساعة** (وظيفة تنظيف دورية) |
+| **البحث** | بحث شامل مؤجل: محادثات ومجموعات وأشخاص (الاسم/اسم المستخدم، البريد/الهاتف بالضبط) و**نص الرسائل** — في محادثاتك فقط · بحث داخل المحادثة · القفز إلى الرسالة |
+| **الإشعارات** | قائمة داخلية مع شارة غير المقروء، وضع علامة مقروء/الكل، حذف، مسح · تجميع «3 رسائل جديدة» · تنبيهات · صوت · **إشعارات المتصفح** (بعد إذن) للرسائل ورسائل المجموعات والمكالمات الفائتة ودعوات المجموعات |
+| **إدارة المحادثات** | أرشفة/إلغاء · تثبيت (3 كحد أقصى) · كتم (8 ساعات / أسبوع / دائماً) · مسح المحادثة · حذف المحادثة (بالنسبة لك) · فلاتر: الكل / غير المقروءة / المجموعات |
+| **الإعدادات** | الملف الشخصي · الخصوصية · الإشعارات · **اللغة (50 لغة)** · مظهر فاتح/داكن/النظام · 8 خلفيات · حجم الخط · الإرسال بزر Enter · تغيير كلمة المرور · خروج/خروج من كل الأجهزة |
+| **الواجهة** | تخطيط واتساب ويب بلوحتين على الكمبيوتر + شريط تنقل · شاشة واحدة مع تبويبات سفلية على الهاتف (زر الرجوع يعمل) · قائمة الإجراءات بالضغط الطويل · هياكل تحميل · حالات فراغ وخطأ · مربعات تأكيد · تنبيهات · مسارات محمّلة عند الطلب |
 
 ---
 
-## 📁 Project structure
+## 📁 بنية المشروع
 
 ```
 chatly/
-├── package.json            # root scripts: install:all, dev, build, start, test, lint
+├── package.json            # سكربتات الجذر: install:all, dev, build, start, test, lint, language
 ├── README.md
-├── docs/API.md             # REST + Socket.IO documentation
-├── server/                 # Node.js + Express + Socket.IO API
-│   ├── server.js           # entry: DB connect → HTTP server → Socket.IO
-│   ├── app.js              # Express app: security middleware, routes, static files
-│   ├── config/             # env.js (all settings), db.js (MongoDB)
+├── docs/API.md             # توثيق REST + Socket.IO
+├── scripts/translate.mjs   # أمر npm run language لترجمة نصوص الواجهة
+├── server/                 # واجهة Node.js + Express + Socket.IO
+│   ├── server.js           # نقطة الدخول: اتصال قاعدة البيانات ← خادم HTTP ← Socket.IO
+│   ├── app.js              # تطبيق Express: الحماية، المسارات، الملفات الثابتة
+│   ├── config/             # env.js (الإعدادات)، db.js (ملفات JSON)
+│   ├── services/jsondb.js  # محرك قاعدة بيانات ملفات JSON (استعلامات، تحديثات، علاقات)
 │   ├── models/             # User, Conversation, Message, Status, Notification, Call
-│   ├── controllers/        # auth, users, conversations, messages, groups, status, misc
-│   ├── routes/index.js     # every REST endpoint + validation
+│   ├── controllers/        # المصادقة، المستخدمون، المحادثات، الرسائل، المجموعات، الحالات
+│   ├── routes/index.js     # كل نقاط REST + التحقق
 │   ├── middleware/         # auth, validate (zod), sanitize, rateLimit, upload, error
-│   ├── services/           # business logic: messages, conversations, media, storage, notifications, status…
-│   ├── sockets/            # index (auth, presence), chat.js, call.js (WebRTC signaling)
-│   ├── utils/              # validators (zod), fileType (magic bytes), tokens, AppError
-│   ├── scripts/seed.js     # optional demo accounts
-│   ├── tests/              # node:test + supertest + socket.io-client integration tests
-│   └── uploads/            # local media storage (git-ignored)
+│   ├── services/           # منطق الأعمال: رسائل، محادثات، وسائط، تخزين، إشعارات…
+│   ├── sockets/            # index (المصادقة والحضور)، chat.js، call.js (إشارات WebRTC)
+│   ├── utils/              # تحقق (zod)، fileType (البايتات السحرية)، التوكنات، AppError
+│   ├── scripts/seed.js     # حسابات تجريبية اختيارية
+│   ├── data/               # ملفات قاعدة بيانات JSON (متجاهلة في git)
+│   ├── tests/              # اختبارات تكامل node:test + supertest + socket.io-client
+│   └── uploads/            # تخزين الوسائط المحلي (متجاهل في git)
 └── client/                 # React + Vite + Tailwind
     └── src/
         ├── App.jsx / main.jsx
-        ├── pages/          # Login, Register, ForgotPassword, ResetPassword, ChatPage
-        ├── layouts/        # AuthLayout
-        ├── context/        # Auth, Theme, UI (toasts/dialogs), Socket, Chat, Notification, Call (WebRTC)
+        ├── i18n/           # ar.json (الكتالوج العربي)، languages.json، مزود اللغة
+        ├── locales/        # ملف ترجمة JSON لكل لغة (مولّد بأمر npm run language)
+        ├── pages/          # تسجيل الدخول، التسجيل، استعادة كلمة المرور، صفحة المحادثة
+        ├── context/        # Auth, Theme, UI, Socket, Chat, Notification, Call (WebRTC)
         ├── components/
         │   ├── common/     # Avatar, Button, Modal, Menu, Toggle, Skeleton…
-        │   ├── sidebar/    # chat list, search, new chat, starred, notifications
-        │   ├── chat/       # ChatWindow, header, message list, composer, info drawer, modals
-        │   ├── messages/   # bubble, actions menu, audio player, ticks
-        │   ├── groups/     # new group, user picker
-        │   ├── status/     # status list, viewer, composer
-        │   ├── calls/      # call screen, call history
-        │   └── settings/   # settings pages
+        │   ├── sidebar/    # قائمة المحادثات، البحث، محادثة جديدة، المميزة، الإشعارات
+        │   ├── chat/       # نافذة المحادثة، الرأس، القائمة، الكتابة، معلومات جهة الاتصال
+        │   ├── messages/   # الفقاعة، قائمة الإجراءات، مشغل الصوت، العلامات
+        │   ├── groups/     # مجموعة جديدة، منتقي المستخدمين
+        │   ├── channels/   # القنوات
+        │   ├── status/     # قائمة الحالات، العارض، الإنشاء
+        │   ├── calls/      # شاشة المكالمة، سجل المكالمات
+        │   └── settings/   # صفحات الإعدادات (منها صفحة اللغة)
         ├── hooks/          # useDebounce, useVoiceRecorder, useLongPress, useMediaQuery
         ├── services/       # api.js (axios), socket.js
-        ├── utils/          # formatting, emoji list, sounds
+        ├── utils/          # التنسيق، قائمة الإيموجي، الأصوات
         └── test/           # Vitest + React Testing Library
 ```
 
 ---
 
-## 🧰 Requirements
+## 🧰 المتطلبات
 
-| Tool | Version | Notes |
+| الأداة | الإصدار | ملاحظات |
 |---|---|---|
-| **Node.js** | 22 LTS or newer | https://nodejs.org (includes npm) |
-| **MongoDB** | 6+ (local) **or** MongoDB Atlas (free) | see next section |
-| Browser | Chrome, Edge, Firefox or Safari (recent) | calls & voice notes need **HTTPS or localhost** |
-| Git (optional) | any | |
+| **Node.js** | 22 LTS أو أحدث | https://nodejs.org (يشمل npm) |
+| المتصفح | Chrome أو Edge أو Firefox أو Safari (حديث) | المكالمات والرسائل الصوتية تحتاج **HTTPS أو localhost** |
+| Git (اختياري) | أي إصدار | |
 
-Docker, Redis and paid APIs are **not** required.
-
----
-
-## 🍃 Database setup (MongoDB)
-
-Choose **one** option.
-
-### Option A – MongoDB on your Windows PC
-1. Download **MongoDB Community Server** (MSI): https://www.mongodb.com/try/download/community
-2. Run the installer → *Complete* → keep **"Install MongoD as a Service"** ticked. Installing **MongoDB Compass** is optional (it's a GUI for viewing your data).
-3. MongoDB now runs automatically at `mongodb://127.0.0.1:27017`. Keep this in `server/.env`:
-   ```
-   MONGODB_URI=mongodb://127.0.0.1:27017/chatly
-   ```
-
-### Option B – MongoDB Atlas (cloud, free)
-1. Create an account at https://www.mongodb.com/atlas and a **free M0 cluster**.
-2. *Database Access* → add a user and password. *Network Access* → **Add IP address** → *Allow access from anywhere* (`0.0.0.0/0`) for testing.
-3. *Connect* → *Drivers* → copy the connection string, add the database name `chatly` and put it in `server/.env`:
-   ```
-   MONGODB_URI=mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/chatly?retryWrites=true&w=majority
-   ```
-
-Collections and indexes (unique, compound, TTL) are created automatically when the server starts. You don't need any manual database initialisation.
+**لا حاجة لـ MongoDB ولا Docker ولا Redis ولا أي واجهات مدفوعة** — قاعدة البيانات ملفات JSON منظمة يديرها الخادم تلقائياً.
 
 ---
 
-## 🚀 Installation & running (Windows 10/11)
+## 🚀 التثبيت والتشغيل (ويندوز 10/11)
 
-Open **PowerShell** or **Command Prompt** in the `chatly` folder. In VS Code: *File → Open Folder → chatly*, then *Terminal → New Terminal*.
+افتح **PowerShell** أو **موجه الأوامر** في مجلد `chatly`. في VS Code: *File → Open Folder → chatly* ثم *Terminal → New Terminal*.
 
 ```powershell
-# 1. Install all dependencies (root + server + client)
+# 1. تثبيت كل الاعتماديات (الجذر + الخادم + العميل)
 npm run install:all
 
-# 2. Create the server configuration file
+# 2. إنشاء ملف إعدادات الخادم
 copy server\.env.example server\.env
-#    → open server\.env and set MONGODB_URI and JWT_SECRET
-#    Generate a strong secret with:
+#    ← افتح server\.env واضبط JWT_SECRET (لا يلزم أي MONGODB_URI)
+#    ولد سراً قوياً بالأمر:
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
-# 3. (optional) create 3 demo accounts – prints the password
-npm run seed
-#    or choose the password:  npm run seed -- --password=Demo12345
+# 3. (اختياري) ترجمة نصوص الواجهة لكل اللغات
+npm run language
 
-# 4. Start backend + frontend together
+# 4. (اختياري) إنشاء 3 حسابات تجريبية — يطبع كلمة المرور
+npm run seed
+#    أو اختر كلمة المرور:  npm run seed -- --password=Demo12345
+
+# 5. تشغيل الخلفية والواجهة معاً
 npm run dev
 ```
 
-Open **http://localhost:5173** 🎉
+افتح **http://localhost:5173** 🎉
 
-- API: `http://localhost:5000` (the Vite dev server forwards `/api`, `/uploads` and `/socket.io` to it)
-- To try chatting, open a **second browser or an Incognito window**, register (or log in) as another user, then press the **New chat** button.
-- Without SMTP configured, **password-reset links are printed in the server terminal** and also shown on the "Forgot password" page in development.
+- الـ API: `http://localhost:5000` (خادم Vite يمرر `/api` و `/uploads` و `/socket.io` إليه)
+- لتجربة الدردشة افتح **متصفحاً ثانياً أو نافذة التخفي** وسجّل بحساب آخر ثم اضغط **محادثة جديدة**.
+- بدون SMTP، **روابط استعادة كلمة المرور تُطبع في طرفية الخادم** وتظهر أيضاً في صفحة «نسيت كلمة المرور» أثناء التطوير.
 
-On Mac/Linux use `cp server/.env.example server/.env` instead of `copy`.
+على ماك/لينكس استخدم `cp server/.env.example server/.env` بدل `copy`.
 
-You can also run the two parts separately:
+يمكنك تشغيل الجزأين منفصلين أيضاً:
 ```powershell
-cd server ; npm run dev      # API with nodemon (auto-restart)
-cd client ; npm run dev      # React app with hot reload
+cd server ; npm run dev      # الـ API مع nodemon (إعادة تشغيل تلقائية)
+cd client ; npm run dev      # تطبيق React مع إعادة التحميل الحية
 ```
 
 ---
 
-## 📱 Testing on your phone
+## 📱 التجربة على الهاتف
 
-1. Connect the phone and computer to the **same Wi-Fi**.
-2. Run `npm run dev`. Vite prints a **Network** address, e.g. `http://192.168.1.5:5173`. Open it on the phone.
-3. If it doesn't load, allow **Node.js** through Windows Firewall (Private networks).
+1. وصّل الهاتف والكمبيوتر بنفس **شبكة الواي فاي**.
+2. شغّل `npm run dev`. سيطبع Vite عنوان **Network** مثل `http://192.168.1.5:5173`. افتحه على الهاتف.
+3. إذا لم يفتح، اسمح لـ **Node.js** في جدار حماية ويندوز (الشبكات الخاصة).
 
-**Voice messages and calls need HTTPS on phones** (browsers only allow the microphone and camera on `https://` or `localhost`). Enable the built-in self-signed HTTPS:
+**الرسائل الصوتية والمكالمات تحتاج HTTPS على الهاتف** (المتصفحات تسمح بالميكروفون والكاميرا على `https://` أو `localhost` فقط). فعّل HTTPS الذاتي الموقّع المدمج:
 
 ```powershell
 copy client\.env.example client\.env
-# edit client\.env →  VITE_HTTPS=true
+# عدّل client\.env ←  VITE_HTTPS=true
 npm run dev
 ```
-Open `https://192.168.1.5:5173` on the phone and accept the certificate warning (*Advanced → Proceed*).
+افتح `https://192.168.1.5:5173` على الهاتف واقبل تحذير الشهادة (*خيارات متقدمة ← متابعة*).
 
 ---
 
-## 📞 Calls, STUN & TURN
+## 📞 المكالمات و STUN و TURN
 
-- Calls are **1-to-1** (voice or video) using **WebRTC**. Audio and video go **directly between the two browsers**, encrypted with DTLS-SRTP. The server only relays the signaling messages (offer, answer, ICE candidates) over Socket.IO, and stores the call history.
-- **STUN** (Google's public servers by default) lets peers find their public address. This works on most home networks and between two tabs/devices on the same Wi-Fi.
-- Some networks (mobile data with carrier-grade NAT, corporate or university Wi-Fi) block direct connections. There you need a **TURN relay server**. Chatly then shows *"Could not connect – a TURN server may be required"*. **Calls are not guaranteed to work everywhere without TURN.**
-- To add TURN, use a free/low-cost provider (for example Metered.ca "Open Relay", Twilio, Xirsys) or self-host **coturn**, then set in `server/.env`:
+- المكالمات **فردية** (صوت أو فيديو) عبر **WebRTC**. الصوت والفيديو ينتقلان **مباشرة بين المتصفحين** مشفّرين بـ DTLS-SRTP. الخادم يمرر رسائل الإشارات فقط (offer, answer, ICE) عبر Socket.IO ويحفظ سجل المكالمات.
+- **STUN** (خوادم Google العامة افتراضياً) يساعد الطرفين على معرفة عناوينهما العامة — يعمل على معظم الشبكات المنزلية.
+- بعض الشبكات (بيانات الجوال، شبكات الشركات والجامعات) تمنع الاتصال المباشر؛ هناك تحتاج **خادم TURN**. يعرض شاتلي حينها *«تعذر الاتصال — قد تحتاج هذه الشبكة إلى خادم TURN»*. **المكالمات غير مضمونة في كل مكان بدون TURN.**
+- لإضافة TURN استخدم مزوداً مجانياً/رخيصاً (مثل Metered.ca أو Twilio أو Xirsys) أو استضف **coturn** بنفسك، ثم في `server/.env`:
   ```
   TURN_URLS=turn:your.turn.server:3478,turns:your.turn.server:5349
   TURN_USERNAME=...
   TURN_CREDENTIAL=...
   ```
-- **How to test a call:** log in as two users in two browsers (e.g. Chrome + Edge, or a laptop + a phone using HTTPS). Open their chat → press 📞 or 🎥 → accept on the other side.
-- Group calls are **not** implemented (see limitations).
+- **طريقة تجربة مكالمة:** سجّل الدخول بمستخدمين في متصفحين (مثل Chrome + Edge، أو حاسوب + هاتف عبر HTTPS). افتح المحادثة ← اضغط 📞 أو 🎥 ← اقبل على الجهة الأخرى.
+- المكالمات الجماعية **غير مدعومة** (انظر الحدود).
 
 ---
 
-## 🧪 Running the tests
+## ⌨️ الأوامر المتاحة
 
-```powershell
-npm test               # everything
-npm run test:server    # backend integration tests
-npm run test:client    # frontend unit/component tests (Vitest + React Testing Library)
-npm run lint           # ESLint for both projects
-```
-
-**Backend tests** (`server/tests`, Node's built-in test runner + Supertest + socket.io-client) start a **temporary in-memory MongoDB** through `mongodb-memory-server`. It downloads a MongoDB binary (~100 MB) on the first run, so an internet connection is needed. To use your own database instead:
-```powershell
-$env:TEST_MONGODB_URI="mongodb://127.0.0.1:27017/chatly_test"; npm run test:server
-```
-⚠ The test database is **dropped** before and after each test file. Never point it at your real data.
-
-What the backend tests cover:
-- **Auth:** register, duplicates, validation, login (email & phone), wrong password, NoSQL-injection attempt, protected routes, logout-all, reset-password flow, change password, privacy filtering
-- **Messaging:** socket auth, real-time send/receive, persistence, delivered/read receipts, typing, edit/react/star/reply/delete, forward, pagination, outsiders blocked (REST, sockets, search), chat management, notifications
-- **Groups/media/status:** full group lifecycle and permissions, new members don't see old messages, admin-only sending, valid image upload, rejected HTML/EXE and stolen media tokens, status visibility/viewers/deletion/expiry
-- **Calls:** initiate → incoming → accept → offer/answer/ICE relay → end with duration, reject, third-party hijack blocked, offline user → missed call + notification
-- **Security:** login rate limiting, security headers, query-operator rejection
-
-**Manual checklist** (things that need real devices): voice recording on Chrome + Safari, a video call on two devices, browser notifications while the tab is hidden, and the mobile layout on a real phone.
+| الأمر | الوظيفة |
+|---|---|
+| `npm run install:all` | تثبيت اعتماديات الجذر والخادم والعميل |
+| `npm run dev` | تشغيل الخادم + العميل معاً للتطوير |
+| `npm run build` | بناء العميل للإنتاج في `client/dist` |
+| `npm start` | تشغيل خادم الإنتاج (يقدم الـ API + الواجهة) |
+| `npm run seed` | إنشاء حسابات تجريبية |
+| `npm run language` | **ترجمة جميع نصوص الواجهة إلى كل اللغات** (يولّد `client/src/locales/*.json`) |
+| `npm run language -- --lang=es` | ترجمة لغة واحدة |
+| `npm run language -- --force` | إعادة ترجمة كل النصوص |
+| `npm run language -- --list` | عرض حالة ترجمة اللغات |
+| `npm test` | كل الاختبارات |
+| `npm run lint` | ESLint للمشروعين |
 
 ---
 
-## 🌐 Production build & deployment
-
-The Express server can serve the built React app, so **one service** hosts everything (simplest, and avoids cross-site cookies).
+## 🧪 تشغيل الاختبارات
 
 ```powershell
-npm run build                 # builds client/dist
-# in server\.env:  NODE_ENV=production, strong JWT_SECRET, CLIENT_URL=https://your-domain
-npm start                     # serves API + React app on PORT
+npm test               # كل شيء
+npm run test:server    # اختبارات تكامل الخلفية
+npm run test:client    # اختبارات الواجهة (Vitest + React Testing Library)
+npm run lint           # ESLint للمشروعين
 ```
 
-**Example: Render.com (free tier) + MongoDB Atlas**
-1. Push the project to GitHub (`.env` files are git-ignored – never commit secrets).
-2. Render → *New Web Service* → pick the repo.
-   - Build command: `npm run install:all && npm run build`
-   - Start command: `npm start`
-3. Environment variables: `NODE_ENV=production`, `MONGODB_URI` (Atlas), `JWT_SECRET`, `CLIENT_URL=https://<your-app>.onrender.com`, `TRUST_PROXY=true`, Cloudinary keys (recommended – free hosts usually have temporary disks), optional SMTP and TURN.
-4. Render provides HTTPS automatically. That's required for secure cookies, calls and voice notes.
+**اختبارات الخلفية** (`server/tests`) تستخدم **قاعدة بيانات JSON مؤقتة** في مجلد مؤقت على القرص — لا تحتاج إنترنت ولا أي قاعدة بيانات خارجية، وتُحذف تلقائياً بعد كل ملف اختبارات.
 
-If you deploy the frontend separately (e.g. on Vercel), set `VITE_API_URL`/`VITE_SOCKET_URL` in the client, `CLIENT_URL` + `COOKIE_SAMESITE=none` on the server, and use HTTPS on both.
+ما تغطيه اختبارات الخلفية:
+- **المصادقة:** التسجيل، التكرارات، التحقق، الدخول (البريد والهاتف)، كلمة مرور خاطئة، حماية المسارات، خروج-الكل، تدفق استعادة كلمة المرور، تغيير كلمة المرور، تصفية الخصوصية
+- **الرسائل:** مصادقة السوكيت، الإرسال/الاستلام الفوري، الحفظ، علامات الوصول/القراءة، الكتابة، التعديل/التفاعل/التمييز/الرد/الحذف، إعادة التوجيه، التقسيم، منع outsiders، إدارة المحادثات، الإشعارات
+- **المجموعات/الوسائط/الحالات:** دورة حياة المجموعة والأذونات، الأعضاء الجدد لا يرون الرسائل القديمة، الإرسال للمشرفين فقط، رفع صورة صالح، رفض HTML/EXE وتوكنات الوسائط المسروقة، ظهور الحالات/المشاهدون/الحذف/الانتهاء
+- **المكالمات:** بدء ← واردة ← قبول ← offer/answer/ICE ← إنهاء بالمدة، رفض، منع اعتراض طرف ثالث، مستخدم غير متصل ← مكالمة فائتة + إشعار
+- **الأمان:** تحديد معدل الدخول، ترويسات الحماية، رفض معاملات الاستعلام
+
+**قائمة تحقق يدوية** (تحتاج أجهزة حقيقية): التسجيل الصوتي على Chrome + Safari، مكالمة فيديو على جهازين، إشعارات المتصفح والتبويب مخفي، وتخطيط الموبايل على هاتف حقيقي.
 
 ---
 
-## 🏗 Architecture
+## 🌐 بناء الإنتاج والنشر
+
+خادم Express يقدّم تطبيق React المبني، فخدمة **واحدة** تكفي (أبسط، ويتجنب مشاكل الكوكيز).
+
+```powershell
+npm run build                 # يبني client/dist
+# في server\.env:  NODE_ENV=production, JWT_SECRET قوي, CLIENT_URL=https://your-domain
+npm start                     # يقدم الـ API + تطبيق React على PORT
+```
+
+**مثال: Render.com (مجاني)**
+1. ارفع المشروع إلى GitHub (ملفات `.env` متجاهلة — لا ترفع أي أسرار).
+2. Render ← *New Web Service* ← اختر المستودع.
+   - أمر البناء: `npm run install:all && npm run build`
+   - أمر التشغيل: `npm start`
+3. متغيرات البيئة: `NODE_ENV=production`, `JWT_SECRET`, `CLIENT_URL=https://<your-app>.onrender.com`, `TRUST_PROXY=true`, مفاتيح Cloudinary (يُنصح بها — أقراص الاستضافة المجانية مؤقتة)، SMTP و TURN اختيارياً.
+4. يوفر Render HTTPS تلقائياً، وهو مطلوب للكوكيز الآمنة والمكالمات والرسائل الصوتية.
+
+إذا نشرت الواجهة منفصلة (مثل Vercel): اضبط `VITE_API_URL`/`VITE_SOCKET_URL` في العميل، و`CLIENT_URL` + `COOKIE_SAMESITE=none` على الخادم، واستخدم HTTPS على الطرفين.
+
+---
+
+## 🏗 بنية النظام
 
 ```
- Browser (React)                                  Node.js server                          MongoDB
+ المتصفح (React)                                   خادم Node.js                         ملفات JSON
 ┌──────────────────────┐  HTTPS REST (axios)   ┌─────────────────────────────┐        ┌──────────────┐
-│ Contexts: Auth, Chat,│ ────────────────────► │ Express routes → validation │ ─────► │ users        │
+│ Contexts: Auth, Chat,│ ────────────────────► │ Express routes → validation │ ─────► │ users.json   │
 │ Notification, Call   │                       │ → controllers → services    │        │ conversations│
 │                      │  WebSocket (Socket.IO)│                             │        │ messages     │
-│ live messages, ticks,│ ◄───────────────────► │ Socket.IO: rooms user:<id>, │        │ statuses(TTL)│
-│ typing, presence     │                       │ conv:<id>; call signaling   │        │ notifications│
+│ رسائل حية، علامات،   │ ◄───────────────────► │ Socket.IO: rooms user:<id>, │        │ statuses     │
+│ كتابة، حضور          │                       │ conv:<id>; إشارات المكالمات │        │ notifications│
 └──────────┬───────────┘                       └─────────────────────────────┘        │ calls        │
-           │  WebRTC audio/video (peer-to-peer, STUN/TURN)                             └──────────────┘
-           └──────────────────────────► other browser
+           │  WebRTC صوت/فيديو (مباشر، STUN/TURN)                                     └──────────────┘
+           └──────────────────────────► متصفح آخر
 ```
 
-- **Rooms:** every socket joins `user:<id>` (all of a user's devices) and `conv:<id>` for each chat. **Room membership is the authorisation** for real-time events: the server only joins you to rooms of chats you belong to.
-- **Message flow:** the client adds an optimistic message (🕓) → `message:send` with an acknowledgement → the server validates membership and permissions, saves to MongoDB, updates the conversation → broadcasts `message:new` to `conv:<id>` → it is marked *delivered* for online recipients → when the recipient opens the chat, `message:read` updates the ticks to blue.
-- **Reconnection:** on reconnect the client reloads the chat list and the open chat, and the server marks everything received while offline as delivered.
-- **Data model** (see `server/models`): `User` (unique email/phone/username, privacy, notification settings, preferences, tokenVersion) · `Conversation` (participants, admins, per-member settings: pin/archive/mute/clear/joinedAt, lastMessage) · `Message` (type, text, media metadata, replyTo, forwardedFrom, reactions, editedAt, deletedFor, deletedForEveryone, deliveredTo[], readBy[], starredBy[]) · `Status` (TTL on `expiresAt`) · `Notification` (TTL 30 days) · `Call`.
-- **Indexes:** `{conversation, _id}` for pagination, `{participants, lastMessageAt}` for the chat list, unique `privateKey` (one private chat per pair), TTL indexes for statuses and old notifications.
+- **الغرف:** كل سوكيت ينضم إلى `user:<id>` (كل أجهزة المستخدم) و`conv:<id>` لكل محادثة. **عضوية الغرفة هي التخويل** للأحداث الفورية: الخادم ينضمك فقط لغرف المحادثات التي تشارك فيها.
+- **تدفق الرسالة:** العميل يضيف رسالة متفائلة (🕓) ← `message:send` مع إقرار ← الخادم يتحقق من العضوية والأذونات ويحفظ في ملفات JSON ويحدّث المحادثة ← يبث `message:new` إلى `conv:<id>` ← تُعلَّم *وصلت* للمتصلين الآن ← عند فتح المحادثة `message:read` يجعل العلامات زرقاء.
+- **إعادة الاتصال:** عند العودة يعيد العميل تحميل قائمة المحادثات والمحادثة المفتوحة، والخادم يعلّم ما وصل أثناء الغياب.
+- **نموذج البيانات** (انظر `server/models`): `User` (بريد/هاتف/اسم مستخدم فريد، خصوصية، إعدادات إشعارات، تفضيلات، tokenVersion) · `Conversation` (المشاركون، المشرفون، إعدادات كل عضو: تثبيت/أرشفة/كتم/مسح/تاريخ الانضمام، آخر رسالة) · `Message` (النوع، النص، بيانات الوسائط، رد، إعادة توجيه، تفاعلات، تعديل، حذف، deliveredTo[]، readBy[]، starredBy[]) · `Status` (ينتهي بعد 24 ساعة) · `Notification` (30 يوماً) · `Call`.
 
 ---
 
-## 🔐 Security
+## 🗃 قاعدة بيانات ملفات JSON
 
-- Passwords hashed with **bcrypt** (12 rounds); never returned by the API
-- **JWT in an httpOnly, SameSite cookie** (Secure in production); a `Bearer` header is also accepted for Postman/Thunder Client
-- **Token revocation:** `tokenVersion` – logout-all, password change and reset invalidate every old token and disconnect sockets
-- Password reset: random 256-bit token, only its **SHA-256 hash** is stored, expires in 15 minutes, single use, same response whether or not the email exists
-- **Authenticated Socket.IO** connections; the sender is always taken from the session (no spoofing); payloads validated with **zod**; per-socket message rate limit
-- **Authorization:** every chat, message, group, status and file request checks membership or ownership; outsiders get 404
-- **Input validation** with zod on every route; **NoSQL-injection protection** (operator keys stripped or rejected, typed inputs)
-- **Helmet** security headers (+ CSP in production), **CORS** limited to `CLIENT_URL`, **rate limiting** (auth: 30 / 15 min, API: 600 / min, uploads: 40 / min)
-- **Uploads:** real type detected from file bytes (client MIME not trusted), allow-list of types, per-type size limits, images re-encoded with sharp (also strips EXIF/GPS), random file names, files served **only to logged-in users** with `nosniff` and forced download for non-media
-- Media attached to messages must come from a **signed, user-bound upload token**
-- Safe error responses (no stack traces or internals); secrets only in `.env`
+بدل MongoDB، يدير شاتلي بياناته في **ملفات JSON منظمة** (مجموعة لكل كيان) تحت المجلد المحدد بمتغير `DATA_DIR` في `server/.env` (الافتراضي `server/data/`).
 
-**Encryption note:** Chatly uses HTTPS/WSS in transit (in production) and WebRTC encryption for calls. It does **not** implement WhatsApp-style **end-to-end encryption** of messages: the server can read stored messages. Real E2EE would need a reviewed protocol (for example the Signal protocol via an established library) and is listed as future work.
+- **المحرك** (`server/services/jsondb.js`) يوفر واجهة شبيهة بـ Mongoose: استعلامات (`find`, `findOne`, `sort`, `limit`, `select`, `populate` لعلاقات المستندات)، وعمليات تحديث (`$set`, `$inc`, `$push`, `$pull`…) — بلا أي خدمة خارجية.
+- **الفهارس في الذاكرة:** تُبنى الفهارس على `_id` والحقول المستعلم عنها كثيراً عند بدء التشغيل لتبقى الاستعلامات سريعة.
+- **الملفات تُحفظ ذرياً** (كتابة إلى ملف مؤقت ثم إعادة تسمية) حتى لا تتلف البيانات عند الانقطاع.
+- كل ملف يبدأ بـ `[]` ويحفظ مستندات بصيغة JSON مرتبة. لتصفح البيانات افتح الملفات بأي محرر — القاعدة قابلة للقراءة البشرية بالكامل.
+- **نسخ احتياطي = نسخ المجلد.** لا تثبيت ولا خدمة ولا منفذ — كل شيء يعمل بعد `npm run install:all` مباشرة.
+- عند بدء التشغيل ينشئ الخادم المجلد والملفات تلقائياً؛ لا حاجة لأي تهيئة يدوية.
 
 ---
 
-## ⚠ Known limitations
+## 🔐 الأمان
 
-| Item | Status |
+- كلمات المرور مشفرة بـ **bcrypt** (12 جولة) ولا تُعاد من الـ API مطلقاً
+- **JWT في كوكي httpOnly و SameSite** (Secure في الإنتاج)؛ ويقبل ترويسة `Bearer` لـ Postman
+- **إبطال التوكنات:** `tokenVersion` — خروج-الكل وتغيير/استعادة كلمة المرور تبطل كل التوكنات القديمة وتفصل السوكيتات
+- استعادة كلمة المرور: توكن عشوائي 256 بت، يخزن **هاش SHA-256** فقط، ينتهي بعد 15 دقيقة، استخدام واحد، ونفس الاستجابة سواء وُجد البريد أم لا
+- اتصالات **Socket.IO مصادَق عليها**؛ المرسل يُؤخذ من الجلسة دائماً (لا انتحال)؛ الحمولات محققة بـ **zod**؛ حد معدل للرسائل لكل سوكيت
+- **التخويل:** كل محادثة ورسالة ومجموعة وحالة وملف يتحقق من العضوية أو الملكية؛ الغرباء يحصلون على 404
+- **تحقق المدخلات** بـ zod في كل مسار؛ **حماية من حقن استعلامات** (رفض مفاتيح العمليات)
+- ترويسات **Helmet** (+ CSP في الإنتاج)، **CORS** محدود بـ `CLIENT_URL`، **تحديد المعدل** (الدخول: 30/15 دقيقة، API: 600/دقيقة، الرفع: 40/دقيقة)
+- **الرفع:** النوع الحقيقي من بايتات الملف (لا يوثق بـ MIME العميل)، قائمة أنواع مسموحة، حدود حجم لكل نوع، إعادة ترميز الصور بـ sharp (يحذف EXIF/GPS)، أسماء ملفات عشوائية، الملفات تُقدم **للمسجلين فقط**
+- الوسائط المرفقة بالرسائل يجب أن تأتي من **توكن رفع موقّع ومربوط بالمستخدم**
+- استجابات خطأ آمنة (بلا تفاصيل داخلية)؛ الأسرار في `.env` فقط
+
+**ملاحظة التشفير:** يستخدم شاتلي HTTPS/WSS أثناء النقل (في الإنتاج) وتشفير WebRTC للمكالمات. **لا يوفر تشفيرًا من الطرف إلى الطرف** للرسائل: الخادم يستطيع قراءة الرسائل المخزنة. التشفير الكامل يحتاج بروتوكولاً مدققاً (مثل بروتوكول Signal) وهو ضمن العمل المستقبلي.
+
+---
+
+## ⚠ حدود معروفة
+
+| البند | الحالة |
 |---|---|
-| Group voice/video calls | Not implemented (1-to-1 only). Needs an SFU media server such as mediasoup or LiveKit. |
-| End-to-end message encryption | Not implemented (see Security). |
-| Calls on restrictive networks | Need a TURN server (configurable, not included). |
-| Push notifications when the browser is fully closed | Not implemented. Browser notifications work while Chatly is open in a tab (even in the background). Would need a Service Worker + Web Push (VAPID). |
-| Email delivery | Requires SMTP settings; otherwise reset links are printed in the server console. |
-| Video thumbnails/compression | Videos are validated and stored as-is (no ffmpeg). Images are compressed with thumbnails. |
-| Blocking users, disappearing messages, polls, stickers | Not implemented. |
-| Horizontal scaling | One server instance (Socket.IO presence is in memory). Multiple instances would need the Socket.IO Redis adapter. |
+| مكالمات صوت/فيديو جماعية | غير مدعومة (فردية فقط). تحتاج خادم وسائط SFU مثل mediasoup أو LiveKit |
+| تشفير الرسائل طرف-إلى-طرف | غير مدعوم (انظر الأمان) |
+| المكالمات على الشبكات المقيدة | تحتاج خادم TURN (قابل للإعداد، غير مضمّن) |
+| إشعارات Push والمتصفح مغلق تماماً | غير مدعوم. إشعارات المتصفح تعمل والتبويب مفتوح (حتى في الخلفية). تحتاج Service Worker + Web Push |
+| إرسال البريد | يحتاج إعدادات SMTP؛ وإلا تُطبع روابط الاستعادة في طرفية الخادم |
+| مصغرات/ضغط الفيديو | الفيديو يُتحقق منه ويُخزن كما هو (بلا ffmpeg). الصور تُضغط مع مصغرات |
+| رسائل متلاشية، استطلاعات، ملصقات | غير مدعومة |
+| التوسع الأفقي | نسخة خادم واحدة (الحضور في الذاكرة). نسخ متعددة تحتاج محول Redis لـ Socket.IO |
+| حجم قاعدة البيانات | ملفات JSON مناسبة للمشاريع الصغيرة والمتوسطة؛ الأحجام الضخمة تحتاج قاعدة بيانات حقيقية |
 
 ---
 
-## 🧯 Troubleshooting
+## 🧯 حل المشاكل
 
-| Problem | Fix |
+| المشكلة | الحل |
 |---|---|
-| `MongooseServerSelectionError` / `ECONNREFUSED 127.0.0.1:27017` | MongoDB isn't running. Windows: *Services* → start **MongoDB Server**, or use Atlas. Check `MONGODB_URI`. |
-| Atlas: `bad auth` or timeout | Check the username/password in the URI (URL-encode special characters) and *Network Access* (allow your IP). |
-| `EADDRINUSE :5000` or `:5173` | Another copy is running. Close it, or change `PORT` in `server/.env` (and `VITE_PROXY_TARGET` in `client/.env`). |
-| "Cannot reach the server" in the app | The backend isn't running or crashed – check the server terminal. |
-| Logged out immediately / 401 loops | Clear cookies for localhost. Make sure you open the app via the Vite URL (5173) in development. |
-| Microphone/camera not allowed | Use `localhost` or HTTPS (`VITE_HTTPS=true`). Allow permissions in the browser's site settings. |
-| Call stuck on "Connecting…" | Network blocks peer-to-peer → configure TURN (see Calls section). Try both devices on the same Wi-Fi. |
-| `npm install` fails on `sharp` | Use Node 22+ (64-bit). Delete `node_modules` and run `npm install` again. |
-| Tests can't download MongoDB | Set `TEST_MONGODB_URI` to a local MongoDB test database (see Tests). |
+| `EADDRINUSE :5000` أو `:5173` | نسخة أخرى تعمل. أغلقها أو غيّر `PORT` في `server/.env` (و `VITE_PROXY_TARGET` في `client/.env`) |
+| «لا يمكن الوصول إلى الخادم» في التطبيق | الخلفية لا تعمل أو انهارت — راجع طرفية الخادم |
+| خروج فوري / حلقات 401 | امسح كوكيز localhost. افتح التطبيق عبر رابط Vite (5173) في التطوير |
+| الميكروفون/الكاميرا ممنوعان | استخدم `localhost` أو HTTPS (`VITE_HTTPS=true`) واسمح بالأذونات في إعدادات الموقع |
+| المكالمة عالقة على «جارٍ الاتصال…» | الشبكة تمنع الاتصال المباشر ← أعد TURN (انظر قسم المكالمات) |
+| `npm install` يفشل على `sharp` | استخدم Node 22+ (64-بت). احذف `node_modules` وأعد `npm install` |
+| الترجمة لا تعمل (`npm run language`) | تحتاج اتصال إنترنت (خدمات الترجمة مجانية عبر الإنترنت). أعد المحاولة أو استخدم `--lang=xx` للغة واحدة |
+| أريد تصفير قاعدة البيانات | أوقف الخادم واحذف محتويات مجلد `server/data/` ثم أعد التشغيل |
 
 ---
 
-*Chatly is an educational project and is not affiliated with WhatsApp or Meta.*
+*شاتلي مشروع تعليمي ولا علاقة له بواتساب أو Meta.*

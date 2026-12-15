@@ -5,6 +5,7 @@ import AuthLayout from '../layouts/AuthLayout';
 import { Button, Field, inputCls } from '../components/common/ui';
 import { authApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { t } from '../i18n';
 
 export default function ResetPasswordPage() {
   const { token } = useParams();
@@ -25,27 +26,27 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <AuthLayout title="Choose a new password" subtitle="You will be logged out from all other devices" footer={<Link to="/login" className="text-brand hover:underline">Back to log in</Link>}>
+    <AuthLayout title={t('auth.resetTitle')} subtitle={t('auth.resetSubtitle')} footer={<Link to="/login" className="text-brand hover:underline">{t('auth.backToLogin')}</Link>}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-        <Field label="New password" error={formState.errors.password?.message}>
+        <Field label={t('auth.newPassword')} error={formState.errors.password?.message}>
           <input
             type="password"
             className={inputCls}
             autoComplete="new-password"
             autoFocus
             {...register('password', {
-              required: 'Password is required',
-              minLength: { value: 8, message: 'At least 8 characters' },
-              validate: (v) => (/[A-Za-z]/.test(v) && /[0-9]/.test(v)) || 'Use letters and numbers',
+              required: t('auth.passwordRequired'),
+              minLength: { value: 8, message: t('auth.atLeast8') },
+              validate: (v) => (/[A-Za-z]/.test(v) && /[0-9]/.test(v)) || t('auth.lettersAndNumbers'),
             })}
           />
         </Field>
-        <Field label="Confirm password" error={formState.errors.confirmPassword?.message}>
-          <input type="password" className={inputCls} autoComplete="new-password" {...register('confirmPassword', { validate: (v) => v === watch('password') || 'Passwords do not match' })} />
+        <Field label={t('auth.confirmPassword')} error={formState.errors.confirmPassword?.message}>
+          <input type="password" className={inputCls} autoComplete="new-password" {...register('confirmPassword', { validate: (v) => v === watch('password') || t('auth.passwordsNoMatch') })} />
         </Field>
         {error && <p className="text-sm text-danger">{error}</p>}
         <Button type="submit" className="w-full" loading={formState.isSubmitting}>
-          Reset password
+          {t('auth.resetButton')}
         </Button>
       </form>
     </AuthLayout>

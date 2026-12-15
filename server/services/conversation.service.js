@@ -1,4 +1,4 @@
-const { isValidObjectId, Types } = require('mongoose');
+const { isValidObjectId } = require('../services/jsondb');
 const { Conversation, Message, User } = require('../models');
 const { notFound, badRequest } = require('../utils/AppError');
 const { serializeConversation } = require('./serialize');
@@ -37,7 +37,7 @@ function visibleSince(conv, userId) {
 
 async function unreadCounts(convs, userId) {
   if (!convs.length) return new Map();
-  const uid = new Types.ObjectId(String(userId));
+  const uid = String(userId);
   const rows = await Message.aggregate([
     {
       $match: {

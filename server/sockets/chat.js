@@ -1,4 +1,3 @@
-const { Types } = require('mongoose');
 const { Conversation, Message } = require('../models');
 const { schemas } = require('../utils/validators');
 const svc = require('../services/message.service');
@@ -26,11 +25,11 @@ module.exports = function registerChatHandlers({ io, socket, user, handler, limi
     'message:delivered',
     handler(schemas.delivered, async ({ conversationId, messageIds }) => {
       if (!inRoom(conversationId)) return {};
-      const me = new Types.ObjectId(uid);
-      const ids = messageIds.map((id) => new Types.ObjectId(id));
+      const me = uid;
+      const ids = messageIds.map((id) => String(id));
       const res = await Message.updateMany(
         { _id: { $in: ids }, conversation: conversationId, sender: { $ne: me }, 'deliveredTo.user': { $ne: me } },
-        { $push: { deliveredTo: { user: me, at: new Date() } } }
+        { $push: { deliveredTo: { user: me, at: new Date().toISOString() } } }
       );
       if (res.modifiedCount) {
         const conv = await Conversation.findById(conversationId).populate('participants', 'privacy');

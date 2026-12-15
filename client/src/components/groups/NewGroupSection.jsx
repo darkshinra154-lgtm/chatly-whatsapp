@@ -5,6 +5,7 @@ import { useChatActions } from '../../context/ChatContext';
 import { useUI } from '../../context/UIContext';
 import { Avatar, SectionHeader, Spinner, inputCls } from '../common/ui';
 import UserPicker from './UserPicker';
+import { t } from '../../i18n';
 
 export default function NewGroupSection({ onBack, onDone }) {
   const [step, setStep] = useState(1);
@@ -25,13 +26,13 @@ export default function NewGroupSection({ onBack, onDone }) {
   }, [image]);
 
   const create = async () => {
-    if (!name.trim()) return ui.error('Please enter a group name');
+    if (!name.trim()) return ui.error(t('group.nameRequired'));
     setBusy(true);
     try {
       const { conversation } = await groupApi.create({ name: name.trim(), description: description.trim(), participantIds: members }, image);
       chat.upsertConversation(conversation);
       chat.openChat(conversation.id);
-      ui.success('Group created');
+      ui.success(t('group.created'));
       onDone();
     } catch (err) {
       ui.error(err.message);
@@ -42,12 +43,12 @@ export default function NewGroupSection({ onBack, onDone }) {
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <SectionHeader title={step === 1 ? 'Add group members' : 'New group'} onBack={step === 1 ? onBack : () => setStep(1)} />
+      <SectionHeader title={step === 1 ? t('group.addMembers') : t('group.newGroup')} onBack={step === 1 ? onBack : () => setStep(1)} />
       {step === 1 ? (
         <>
           <UserPicker selected={members} onChange={setMembers} />
           {members.length > 0 && (
-            <button onClick={() => setStep(2)} aria-label="Next" className="absolute right-5 bottom-5 grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-lg">
+            <button onClick={() => setStep(2)} aria-label={t("group.next")} className="absolute right-5 bottom-5 grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-lg">
               <ArrowRight size={24} />
             </button>
           )}
@@ -55,7 +56,7 @@ export default function NewGroupSection({ onBack, onDone }) {
       ) : (
         <div className="flex-1 overflow-y-auto">
           <div className="flex justify-center py-7">
-            <label className="relative cursor-pointer" title="Add group icon">
+            <label className="relative cursor-pointer" title={t("group.addIcon")}>
               <Avatar name={name || 'G'} src={preview} group={!preview} size={150} />
               <span className="absolute right-2 bottom-2 grid h-10 w-10 place-items-center rounded-full bg-brand text-white shadow">
                 <Camera size={18} />
@@ -64,12 +65,12 @@ export default function NewGroupSection({ onBack, onDone }) {
             </label>
           </div>
           <div className="space-y-4 px-6">
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Group name (required)" autoFocus className={inputCls} />
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} rows={3} placeholder="Group description (optional)" className={`${inputCls} resize-none`} />
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={t("group.nameLabel")} autoFocus className={inputCls} />
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} rows={3} placeholder={t("group.descriptionLabel")} className={`${inputCls} resize-none`} />
             <p className="text-sm text-ink-2">{members.length} member{members.length === 1 ? '' : 's'} selected · you will be the group admin</p>
           </div>
           <div className="flex justify-center py-8">
-            <button onClick={create} disabled={busy || !name.trim()} aria-label="Create group" className="grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-lg disabled:opacity-50">
+            <button onClick={create} disabled={busy || !name.trim()} aria-label={t("group.create")} className="grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-lg disabled:opacity-50">
               {busy ? <Spinner className="text-white" /> : <Check size={26} />}
             </button>
           </div>

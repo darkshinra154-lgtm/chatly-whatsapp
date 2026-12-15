@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Loader2, X, Users, ArrowLeft as BackIcon, Search as SearchGlyph } from 'lucide-react';
 import { colorFor, initials } from '../../utils/format';
+import { t } from '../../i18n';
 
 export function Avatar({ user, name, src, size = 40, group = false, online = false, ring = null, className = '', onClick }) {
   const label = name ?? user?.name ?? '?';
@@ -26,7 +27,7 @@ export function Avatar({ user, name, src, size = 40, group = false, online = fal
   return (
     <div className={`relative shrink-0 ${onClick ? 'cursor-pointer' : ''} ${className}`} onClick={onClick}>
       {inner}
-      {online && <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-panel bg-accent" aria-label="online" />}
+      {online && <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-panel bg-accent" aria-label={t('time.online')} />}
     </div>
   );
 }
@@ -76,7 +77,7 @@ export const Spinner = ({ size = 22, className = '' }) => <Loader2 size={size} c
 
 export function Skeleton({ rows = 6 }) {
   return (
-    <div className="animate-pulse" aria-label="Loading">
+    <div className="animate-pulse" aria-label={t('common.loadingShort')}>
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="flex items-center gap-3 px-4 py-3">
           <div className="h-12 w-12 rounded-full bg-panel-2" />
@@ -120,7 +121,7 @@ export function Modal({ open, onClose, title, children, size = 'md', footer, pad
         {title && (
           <div className="flex items-center gap-3 border-b border-line px-5 py-3.5">
             <h2 className="flex-1 text-base font-medium">{title}</h2>
-            <IconButton icon={X} label="Close" onClick={onClose} />
+            <IconButton icon={X} label={t('common.close')} onClick={onClose} />
           </div>
         )}
         <div className={`flex-1 overflow-y-auto ${padded ? 'p-5' : ''}`}>{children}</div>
@@ -234,14 +235,14 @@ export const inputCls =
 export function SectionHeader({ title, onBack, actions }) {
   return (
     <header className="flex h-[60px] shrink-0 items-center gap-3 bg-panel px-3 md:h-[64px]">
-      {onBack && <IconButton icon={BackIcon} label="Back" onClick={onBack} />}
+      {onBack && <IconButton icon={BackIcon} label={t('common.back')} onClick={onBack} />}
       <h1 className={`flex-1 text-[19px] font-semibold md:text-[22px] ${onBack ? '' : 'pl-2'}`}>{title}</h1>
       <div className="flex items-center gap-1">{actions}</div>
     </header>
   );
 }
 
-export function SearchInput({ value, onChange, placeholder = 'Search', autoFocus, onKeyDown }) {
+export function SearchInput({ value, onChange, placeholder = '', autoFocus, onKeyDown }) {
   return (
     <div className="px-3 pb-2">
       <div className="flex h-9 items-center gap-3 rounded-lg bg-panel-2 px-3 text-icon focus-within:ring-1 focus-within:ring-brand/40">
@@ -250,12 +251,12 @@ export function SearchInput({ value, onChange, placeholder = 'Search', autoFocus
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={placeholder}
+          placeholder={placeholder || t('common.search')}
           autoFocus={autoFocus}
           className="min-w-0 flex-1 bg-transparent text-[14.5px] text-ink outline-none placeholder:text-ink-2"
         />
         {value && (
-          <button onClick={() => onChange('')} aria-label="Clear search" className="text-icon">
+          <button onClick={() => onChange('')} aria-label={t('common.clearSearch')} className="text-icon">
             <X size={16} />
           </button>
         )}

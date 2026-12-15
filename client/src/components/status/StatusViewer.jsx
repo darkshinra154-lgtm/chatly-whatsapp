@@ -6,6 +6,7 @@ import { useChatActions } from '../../context/ChatContext';
 import { useUI } from '../../context/UIContext';
 import { Avatar, Modal } from '../common/ui';
 import { relativeTime } from '../../utils/format';
+import { t } from '../../i18n';
 
 const IMAGE_MS = 5000;
 
@@ -94,7 +95,7 @@ export default function StatusViewer({ groups, startIndex = 0, onClose, onDelete
   if (!status) return null;
 
   const remove = async () => {
-    if (!(await ui.confirm({ title: 'Delete this status update?', confirmLabel: 'Delete', danger: true }))) return;
+    if (!(await ui.confirm({ title: t('status.deleteTitle'), confirmLabel: t('status.delete'), danger: true }))) return;
     try {
       await statusApi.remove(status.id);
       setDeleted((d) => [...d, status.id]);
@@ -134,18 +135,18 @@ export default function StatusViewer({ groups, startIndex = 0, onClose, onDelete
         <header className="absolute inset-x-0 top-3 z-20 flex items-center gap-3 px-3 pt-2">
           <Avatar user={group.user} size={40} />
           <div className="min-w-0 flex-1">
-            <div className="truncate font-medium">{group.own ? 'My status' : group.user.name}</div>
+            <div className="truncate font-medium">{group.own ? t('status.myStatus') : group.user.name}</div>
             <div className="text-xs opacity-80">{relativeTime(status.createdAt)}</div>
           </div>
-          <button onClick={() => setPaused((p) => !p)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10" aria-label={paused ? 'Play' : 'Pause'}>
+          <button onClick={() => setPaused((p) => !p)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10" aria-label={paused ? t('common.play') : t('common.pause')}>
             {paused ? <Play size={20} /> : <Pause size={20} />}
           </button>
           {group.own && (
-            <button onClick={remove} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10" aria-label="Delete status">
+            <button onClick={remove} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10" aria-label={t("status.deleteStatus")}>
               <Trash2 size={20} />
             </button>
           )}
-          <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10" aria-label="Close">
+          <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10" aria-label={t("status.close")}>
             <X size={24} />
           </button>
         </header>
@@ -172,12 +173,12 @@ export default function StatusViewer({ groups, startIndex = 0, onClose, onDelete
           )}
           {status.caption && <p className="absolute inset-x-0 bottom-4 bg-black/40 px-6 py-3 text-center text-[15px]">{status.caption}</p>}
           {/* tap zones */}
-          <button onClick={prev} className="absolute inset-y-0 left-0 w-1/3" aria-label="Previous" />
-          <button onClick={next} className="absolute inset-y-0 right-0 w-1/3" aria-label="Next" />
-          <button onClick={prev} className="absolute top-1/2 left-2 hidden -translate-y-1/2 rounded-full bg-white/15 p-1.5 md:block" aria-label="Previous status">
+          <button onClick={prev} className="absolute inset-y-0 left-0 w-1/3" aria-label={t("status.previous")} />
+          <button onClick={next} className="absolute inset-y-0 right-0 w-1/3" aria-label={t("status.next")} />
+          <button onClick={prev} className="absolute top-1/2 left-2 hidden -translate-y-1/2 rounded-full bg-white/15 p-1.5 md:block" aria-label={t("status.previous")}>
             <ChevronLeft size={22} />
           </button>
-          <button onClick={next} className="absolute top-1/2 right-2 hidden -translate-y-1/2 rounded-full bg-white/15 p-1.5 md:block" aria-label="Next status">
+          <button onClick={next} className="absolute top-1/2 right-2 hidden -translate-y-1/2 rounded-full bg-white/15 p-1.5 md:block" aria-label={t("status.next")}>
             <ChevronRight size={22} />
           </button>
         </div>
@@ -197,11 +198,11 @@ export default function StatusViewer({ groups, startIndex = 0, onClose, onDelete
                 value={reply}
                 onChange={(e) => setReply(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && sendReply()}
-                placeholder="Reply…"
+                placeholder={t("status.replyPlaceholder")}
                 maxLength={1000}
                 className="flex-1 rounded-full bg-white/15 px-4 py-2.5 text-white outline-none placeholder:text-white/60"
               />
-              <button onClick={sendReply} disabled={!reply.trim()} className="grid h-11 w-11 place-items-center rounded-full bg-brand disabled:opacity-50" aria-label="Send reply">
+              <button onClick={sendReply} disabled={!reply.trim()} className="grid h-11 w-11 place-items-center rounded-full bg-brand disabled:opacity-50" aria-label={t("status.sendReply")}>
                 <Send size={18} />
               </button>
             </div>
@@ -219,7 +220,7 @@ export default function StatusViewer({ groups, startIndex = 0, onClose, onDelete
             </div>
           ))
         ) : (
-          <p className="text-sm text-ink-2">No views yet</p>
+          <p className="text-sm text-ink-2">{t('status.noViews')}</p>
         )}
       </Modal>
     </div>,

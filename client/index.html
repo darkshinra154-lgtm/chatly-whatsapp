@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -8,10 +8,16 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Chatly</title>
     <script>
-      // Apply the saved theme before React loads (prevents a white flash in dark mode)
+      // Apply the saved theme and language before React loads (prevents a white flash / wrong direction)
       try {
         var t = localStorage.getItem('chatly-theme') || 'system';
         if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+        var rtl = ['ar', 'fa', 'he', 'ur'];
+        var saved = localStorage.getItem('chatly-lang');
+        var nav = (navigator.languages || [navigator.language || 'ar']).map(function (l) { return (l || '').split('-')[0]; });
+        var pick = saved || nav.find(function (b) { return rtl.indexOf(b) >= 0; }) || nav.find(function (b) { return b && b !== 'ar'; }) || 'ar';
+        document.documentElement.lang = pick;
+        document.documentElement.dir = rtl.indexOf(pick) >= 0 ? 'rtl' : 'ltr';
       } catch (e) {}
     </script>
   </head>

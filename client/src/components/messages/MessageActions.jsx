@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Reply, Copy, Forward, Star, StarOff, Pencil, Info, Trash2, Plus, Download } from 'lucide-react';
 import { QUICK_REACTIONS, EDIT_WINDOW_MS } from '../../config';
 import { useIsMobile } from '../../hooks';
+import { t } from '../../i18n';
 
 const EmojiPicker = lazy(() => import('../chat/EmojiPicker'));
 const MENU_W = 210;
@@ -17,14 +18,14 @@ export default function MessageActions({ message: m, mine, myReaction, anchorRef
 
   const canEdit = mine && ['text', 'image', 'video', 'document'].includes(m.type) && Date.now() - new Date(m.createdAt) < EDIT_WINDOW_MS && !m.forwarded;
   const items = [
-    { id: 'reply', label: 'Reply', icon: Reply },
-    m.text && { id: 'copy', label: 'Copy', icon: Copy },
-    m.media && { id: 'download', label: 'Download', icon: Download },
-    { id: 'forward', label: 'Forward', icon: Forward },
-    { id: 'star', label: m.starred ? 'Unstar' : 'Star', icon: m.starred ? StarOff : Star },
-    canEdit && { id: 'edit', label: 'Edit', icon: Pencil },
-    mine && { id: 'info', label: 'Message info', icon: Info },
-    { id: 'delete', label: 'Delete', icon: Trash2, danger: true },
+    { id: 'reply', label: t('msg.reply'), icon: Reply },
+    m.text && { id: 'copy', label: t('msg.copy'), icon: Copy },
+    m.media && { id: 'download', label: t('msg.download'), icon: Download },
+    { id: 'forward', label: t('msg.forward'), icon: Forward },
+    { id: 'star', label: m.starred ? t('msg.unstar') : t('msg.star'), icon: m.starred ? StarOff : Star },
+    canEdit && { id: 'edit', label: t('msg.edit'), icon: Pencil },
+    mine && { id: 'info', label: t('msg.info'), icon: Info },
+    { id: 'delete', label: t('msg.delete'), icon: Trash2, danger: true },
   ].filter(Boolean);
 
   useLayoutEffect(() => {
@@ -80,11 +81,11 @@ export default function MessageActions({ message: m, mine, myReaction, anchorRef
   const reactions = (
     <div className="flex items-center gap-1 rounded-full bg-panel px-2 py-1.5 shadow-lg dark:bg-[#233138]">
       {QUICK_REACTIONS.map((e) => (
-        <button key={e} onClick={() => run('react', e)} aria-label={`React ${e}`} className={`grid h-9 w-9 place-items-center rounded-full text-2xl transition hover:scale-125 ${myReaction === e ? 'bg-brand/20' : ''}`}>
+        <button key={e} onClick={() => run('react', e)} aria-label={t('msg.react', { e })} className={`grid h-9 w-9 place-items-center rounded-full text-2xl transition hover:scale-125 ${myReaction === e ? 'bg-brand/20' : ''}`}>
           {e}
         </button>
       ))}
-      <button onClick={() => setPicker((p) => !p)} aria-label="More reactions" className="grid h-9 w-9 place-items-center rounded-full bg-panel-2 text-icon">
+      <button onClick={() => setPicker((p) => !p)} aria-label={t('msg.moreReactions')} className="grid h-9 w-9 place-items-center rounded-full bg-panel-2 text-icon">
         <Plus size={20} />
       </button>
     </div>

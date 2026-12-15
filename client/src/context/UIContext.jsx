@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { Modal, Button } from '../components/common/ui';
+import { t } from '../i18n';
 
 const UIContext = createContext(null);
 
@@ -68,7 +69,7 @@ export function UIProvider({ children }) {
                 {t.title && <div className="font-semibold">{t.title}</div>}
                 <div className="line-clamp-2 break-words opacity-95">{t.message}</div>
               </div>
-              <button onClick={(e) => { e.stopPropagation(); dismiss(t.id); }} aria-label="Dismiss" className="opacity-70 hover:opacity-100">
+              <button onClick={(e) => { e.stopPropagation(); dismiss(t.id); }} aria-label={t('common.dismiss')} className="opacity-70 hover:opacity-100">
                 <X size={16} />
               </button>
             </div>
@@ -85,16 +86,16 @@ export function UIProvider({ children }) {
               </Button>
             ))}
             <Button variant="ghost" onClick={() => close(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
           </div>
         ) : (
           <div className="mt-6 flex justify-end gap-2">
             <Button variant="ghost" onClick={() => close(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button variant={dialog?.danger ? 'danger' : 'primary'} onClick={() => close(true)}>
-              {dialog?.confirmLabel || 'OK'}
+              {dialog?.confirmLabel || t('common.confirm')}
             </Button>
           </div>
         )}

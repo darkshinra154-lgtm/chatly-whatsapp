@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Send, FileText, Headphones, Plus } from 'lucide-react';
 import { formatBytes } from '../../utils/format';
+import { t } from '../../i18n';
 
 const LIMITS = { image: 10, video: 50, audio: 16, document: 50 }; // MB – same as the server
 const kindOf = (f) => (f.type.startsWith('image/') ? 'image' : f.type.startsWith('video/') ? 'video' : f.type.startsWith('audio/') ? 'audio' : 'document');
@@ -49,7 +50,7 @@ export default function AttachmentPreview({ files: initial, onCancel, onSend }) 
   return createPortal(
     <div className="animate-fade-in fixed inset-0 z-50 flex flex-col bg-panel-2">
       <header className="flex items-center gap-3 px-3 py-3">
-        <button onClick={onCancel} aria-label="Cancel" className="grid h-10 w-10 place-items-center rounded-full text-icon hover:bg-hover">
+        <button onClick={onCancel} aria-label={t("common.cancel")} className="grid h-10 w-10 place-items-center rounded-full text-icon hover:bg-hover">
           <X size={22} />
         </button>
         <div className="min-w-0 flex-1 truncate text-sm text-ink-2">
@@ -68,14 +69,14 @@ export default function AttachmentPreview({ files: initial, onCancel, onSend }) 
           </div>
         )}
       </div>
-      {tooBig.length > 0 && <p className="px-4 pb-2 text-center text-sm text-danger">{tooBig.map((f) => f.name).join(', ')} is too large (max {LIMITS[kindOf(tooBig[0])]} MB)</p>}
+      {tooBig.length > 0 && <p className="px-4 pb-2 text-center text-sm text-danger">{t('attach.tooLarge', { name: tooBig.map((f) => f.name).join(', '), max: LIMITS[kindOf(tooBig[0])] })}</p>}
       <div className="safe-bottom mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 pt-2">
         {(kind === 'image' || kind === 'video' || kind === 'document') && (
           <input
             value={captions[index] || ''}
             onChange={(e) => setCaptions((c) => ({ ...c, [index]: e.target.value }))}
             onKeyDown={(e) => e.key === 'Enter' && !tooBig.length && send()}
-            placeholder="Add a caption…"
+            placeholder={t("attach.caption")}
             maxLength={1000}
             autoFocus
             className="w-full rounded-lg bg-input px-4 py-3 outline-none"
@@ -89,18 +90,18 @@ export default function AttachmentPreview({ files: initial, onCancel, onSend }) 
                   {kindOf(f) === 'image' ? <img src={urls[i]} alt="" className="h-full w-full object-cover" /> : <FileText size={22} className="text-icon" />}
                 </button>
                 {files.length > 1 && (
-                  <button onClick={() => remove(i)} aria-label="Remove file" className="absolute -top-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink-2 text-white">
+                  <button onClick={() => remove(i)} aria-label={t("attach.removeFile")} className="absolute -top-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink-2 text-white">
                     <X size={12} />
                   </button>
                 )}
               </div>
             ))}
-            <label className="grid h-14 w-14 shrink-0 cursor-pointer place-items-center rounded-lg border-2 border-dashed border-line text-icon" title="Add more">
+            <label className="grid h-14 w-14 shrink-0 cursor-pointer place-items-center rounded-lg border-2 border-dashed border-line text-icon" title={t("attach.addMore")}>
               <Plus size={22} />
               <input type="file" multiple hidden onChange={(e) => setFiles((fs) => [...fs, ...e.target.files].slice(0, 10))} />
             </label>
           </div>
-          <button onClick={send} disabled={tooBig.length > 0} aria-label="Send" className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand text-white shadow-lg disabled:opacity-50">
+          <button onClick={send} disabled={tooBig.length > 0} aria-label={t("common.send")} className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand text-white shadow-lg disabled:opacity-50">
             <Send size={24} />
             {files.length > 1 && <span className="absolute -top-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-panel text-xs font-bold text-brand shadow">{files.length}</span>}
           </button>

@@ -7,6 +7,7 @@ import MessageActions from './MessageActions';
 import { BubbleTail } from '../common/icons';
 import { ProgressBar } from '../common/ui';
 import { callLabel, colorFor, formatBytes, formatTime, isEmojiOnly, linkifyParts, messagePreview } from '../../utils/format';
+import { t } from '../../i18n';
 
 function RichText({ text }) {
   return linkifyParts(text).map((p, i) =>
@@ -22,14 +23,14 @@ function RichText({ text }) {
 
 function ReplyQuote({ reply, meId, onJump }) {
   if (!reply) return null;
-  const name = reply.senderId === meId ? 'You' : reply.senderName;
+  const name = reply.senderId === meId ? t('common.you') : reply.senderName;
   return (
     <button onClick={() => onJump(reply.id)} className="mb-1 flex w-full overflow-hidden rounded-md bg-quote text-left" style={{ borderLeft: `4px solid ${colorFor(reply.senderId)}` }}>
       <div className="min-w-0 flex-1 px-2 py-1.5">
         <div className="truncate text-[12.8px] font-medium" style={{ color: colorFor(reply.senderId) }}>
           {name}
         </div>
-        <div className="line-clamp-2 text-[13px] text-ink-2">{reply.deleted ? 'This message was deleted' : messagePreview({ ...reply, media: reply.media }, meId) || reply.text}</div>
+        <div className="line-clamp-2 text-[13px] text-ink-2">{reply.deleted ? t('msg.deleted') : messagePreview({ ...reply, media: reply.media }, meId) || reply.text}</div>
       </div>
       {reply.media?.thumbnailUrl && <img src={reply.media.thumbnailUrl} alt="" className="h-14 w-14 object-cover" />}
     </button>
@@ -98,13 +99,13 @@ function MessageBubble({ message: m, conversation, mine, first, meId, highlight,
   const emojiOnly = m.type === 'text' && !m.deleted && !m.replyTo && isEmojiOnly(m.text);
   const reactions = Object.entries((m.reactions || []).reduce((acc, r) => ({ ...acc, [r.emoji]: [...(acc[r.emoji] || []), r.userId] }), {}));
   const myReaction = (m.reactions || []).find((r) => r.userId === meId)?.emoji;
-  const senderName = m.senderName || conversation.participants.find((p) => p.id === m.senderId)?.name || 'Unknown';
+  const senderName = m.senderName || conversation.participants.find((p) => p.id === m.senderId)?.name || t('msg.unknown');
   const sender = conversation.participants.find((p) => p.id === m.senderId) || { id: m.senderId, name: senderName };
 
   const meta = (
     <span className={`ml-2 inline-flex translate-y-1 items-center gap-1 align-bottom text-[11px] whitespace-nowrap ${hasVisual && !m.text ? 'text-white' : 'text-ink-2'}`}>
       {m.starred && <Star size={11} fill="currentColor" />}
-      {m.editedAt && !m.deleted && <span>Edited</span>}
+      {m.editedAt && !m.deleted && <span>{t('msg.edited')}</span>}
       {formatTime(m.createdAt)}
       {mine && !m.deleted && conversation.type !== 'channel' && <Ticks status={m.status} />}
     </span>
@@ -146,7 +147,7 @@ function MessageBubble({ message: m, conversation, mine, first, meId, highlight,
           {!m.deleted && !m.pending && !isMobile && (
             <button
               onClick={() => setMenuOpen(true)}
-              aria-label="Message options"
+              aria-label={t('msg.options')}
               className={`absolute top-0.5 right-0.5 z-[2] grid h-6 w-7 place-items-center rounded-tr-lg rounded-bl-2xl opacity-0 transition group-hover:opacity-100 ${hasVisual ? 'bg-gradient-to-bl from-black/40 to-transparent text-white' : mine ? 'bg-bubble-out text-ink-2' : 'bg-bubble-in text-ink-2'}`}
             >
               <ChevronDown size={18} />
@@ -160,7 +161,7 @@ function MessageBubble({ message: m, conversation, mine, first, meId, highlight,
           )}
           {m.forwarded && !m.deleted && (
             <div className={`flex items-center gap-1 text-[12px] text-ink-2 italic ${hasVisual ? 'px-1.5' : ''}`}>
-              <Forward size={13} /> Forwarded
+              <Forward size={13} /> {t('msg.forwarded')}
             </div>
           )}
           {!m.deleted && <ReplyQuote reply={m.replyTo} meId={meId} onJump={onJump} />}
@@ -168,14 +169,14 @@ function MessageBubble({ message: m, conversation, mine, first, meId, highlight,
           {m.deleted ? (
             <span className="text-[14px] text-ink-2 italic">
               <Ban size={14} className="mr-1 inline -translate-y-px" />
-              {mine ? 'You deleted this message' : 'This message was deleted'}
+              {mine ? t('msg.deletedYou') : t('msg.deleted')}
               {meta}
             </span>
           ) : (
             <>
               {m.type === 'image' && media && (
                 <button onClick={() => !m.pending && onAction('view', m)} className="relative block overflow-hidden rounded-md" style={{ aspectRatio: media.width && media.height ? `${media.width}/${media.height}` : undefined }}>
-                  <img src={media.thumbnailUrl || media.url} alt={m.text || 'Photo'} loading="lazy" className="max-h-[340px] w-[280px] max-w-full object-cover sm:w-[330px]" />
+                  <img src={media.thumbnailUrl || media.url} alt={m.text || t('msg.photo')} loading="lazy" className="max-h-[340px] w-[280px] max-w-full object-cover sm:w-[330px]" />
                   {!m.text && <span className="absolute right-1.5 bottom-1 rounded-full bg-black/25 px-1.5">{meta}</span>}
                 </button>
               )}
@@ -213,12 +214,12 @@ function MessageBubble({ message: m, conversation, mine, first, meId, highlight,
 
         {m.failed && (
           <div className="mt-1 flex items-center gap-3 text-xs text-danger">
-            <span>Not sent</span>
+            <span>{t('msg.notSent')}</span>
             <button onClick={() => onAction('retry', m)} className="flex items-center gap-1 font-medium hover:underline">
-              <RotateCcw size={12} /> Retry
+              <RotateCcw size={12} /> {t('msg.retry')}
             </button>
             <button onClick={() => onAction('discard', m)} className="flex items-center gap-1 hover:underline">
-              <Trash2 size={12} /> Remove
+              <Trash2 size={12} /> {t('common.remove')}
             </button>
           </div>
         )}

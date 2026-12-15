@@ -1,4 +1,4 @@
-const { isValidObjectId } = require('mongoose');
+const { isValidObjectId } = require('../services/jsondb');
 const { Conversation, User, Message } = require('../models');
 const { badRequest, forbidden, notFound } = require('../utils/AppError');
 const { processUpload } = require('../services/media.service');
@@ -68,7 +68,7 @@ async function update(req, res) {
   }
   let oldImage = null;
   if (req.file) {
-    oldImage = conv.image ? conv.image.toObject() : null;
+    oldImage = conv.image ? structuredClone(conv.image) : null;
     conv.image = await processUpload(req.file, { purpose: 'group' });
     changes.push(`${req.user.name} changed the group icon`);
   }
@@ -87,7 +87,7 @@ async function update(req, res) {
 async function removeImage(req, res) {
   const conv = await loadGroup(req.params.id, req.user._id);
   if (conv.settings.onlyAdminsCanEdit && !conv.isAdmin(req.user._id)) throw forbidden('Only admins can edit group info');
-  const old = conv.image ? conv.image.toObject() : null;
+  const old = conv.image ? structuredClone(conv.image) : null;
   conv.image = undefined;
   await conv.save();
   await removeMedia(old);

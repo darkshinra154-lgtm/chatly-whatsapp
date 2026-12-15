@@ -4,6 +4,7 @@ import { channelsApi } from '../../services/api';
 import { useChatActions } from '../../context/ChatContext';
 import { useUI } from '../../context/UIContext';
 import { Avatar, Button, Field, Modal, inputCls } from '../common/ui';
+import { t } from '../../i18n';
 
 export default function CreateChannelModal({ onClose }) {
   const [name, setName] = useState('');
@@ -22,13 +23,13 @@ export default function CreateChannelModal({ onClose }) {
   }, [image]);
 
   const create = async () => {
-    if (!name.trim()) return ui.error('Please enter a channel name');
+    if (!name.trim()) return ui.error(t('channels.nameRequired'));
     setBusy(true);
     try {
       const { conversation } = await channelsApi.create({ name: name.trim(), description: description.trim() }, image);
       chat.upsertConversation(conversation);
       chat.openChat(conversation.id);
-      ui.success('Channel created');
+      ui.success(t('channels.created'));
       onClose();
     } catch (err) {
       ui.error(err.message);
@@ -41,7 +42,7 @@ export default function CreateChannelModal({ onClose }) {
     <Modal
       open
       onClose={onClose}
-      title="New channel"
+      title={t("channels.newChannel")}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -55,7 +56,7 @@ export default function CreateChannelModal({ onClose }) {
     >
       <div className="space-y-4">
         <div className="flex justify-center">
-          <label className="relative cursor-pointer" title="Add channel icon">
+          <label className="relative cursor-pointer" title={t("channels.addIcon")}>
             <Avatar name={name || 'C'} src={preview} group={!preview} size={110} />
             <span className="absolute right-1 bottom-1 grid h-9 w-9 place-items-center rounded-full bg-brand text-white shadow">
               <Camera size={16} />
@@ -63,13 +64,13 @@ export default function CreateChannelModal({ onClose }) {
             <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={(e) => setImage(e.target.files?.[0] || null)} />
           </label>
         </div>
-        <Field label="Channel name">
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="e.g. Chatly News" autoFocus className={inputCls} />
+        <Field label={t("channels.nameLabel")}>
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={t("channels.namePlaceholder")} autoFocus className={inputCls} />
         </Field>
-        <Field label="Description" hint="Followers see this in the channel directory.">
-          <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} rows={3} placeholder="What is this channel about?" className={`${inputCls} resize-none`} />
+        <Field label={t("channels.description")} hint={t("channels.descriptionHint")}>
+          <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} rows={3} placeholder={t("channels.descriptionPlaceholder")} className={`${inputCls} resize-none`} />
         </Field>
-        <p className="text-sm text-ink-2">You are the owner — only you can post, and followers can react to your updates.</p>
+        <p className="text-sm text-ink-2">{t("channels.ownerNote")}</p>
       </div>
     </Modal>
   );

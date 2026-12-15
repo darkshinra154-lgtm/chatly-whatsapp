@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useUI } from '../../context/UIContext';
 import { userApi } from '../../services/api';
+import { t } from '../../i18n';
 import ChatHeader from './ChatHeader';
 import MessageList from './MessageList';
 import Composer from './Composer';
@@ -37,7 +38,7 @@ export default function ChatWindow({ conversation }) {
     try {
       const r = await userApi.unblock(other.id);
       setUser(r.user);
-      ui.success('Contact unblocked');
+      ui.success(t('chat.contactUnblocked'));
     } catch (err) {
       ui.error(err.message);
     }
@@ -57,7 +58,7 @@ export default function ChatWindow({ conversation }) {
             break;
           case 'copy':
             await navigator.clipboard.writeText(msg.text);
-            ui.toast('Copied to clipboard');
+            ui.toast(t('chat.copied'));
             break;
           case 'star':
             await chat.toggleStar(msg);
@@ -80,7 +81,7 @@ export default function ChatWindow({ conversation }) {
           case 'retry':
             chat.discardFailed(conversation.id, msg.id);
             if (msg.type === 'text') await chat.sendText(conversation.id, msg.text, msg.replyTo);
-            else ui.error('Please attach the file again');
+            else ui.error(t('chat.reattachFile'));
             break;
           case 'discard':
             chat.discardFailed(conversation.id, msg.id);
@@ -89,8 +90,8 @@ export default function ChatWindow({ conversation }) {
             const mine = msg.senderId === user.id;
             const canEveryone = mine && !msg.deleted && Date.now() - new Date(msg.createdAt) < 2 * 864e5 && msg.type !== 'call';
             const scope = await ui.confirm({
-              title: 'Delete message?',
-              options: [canEveryone && { label: 'Delete for everyone', value: 'everyone', danger: true }, { label: 'Delete for me', value: 'me', danger: !canEveryone }].filter(Boolean),
+              title: t('chat.deleteMsgTitle'),
+              options: [canEveryone && { label: t('chat.deleteEveryone'), value: 'everyone', danger: true }, { label: t('chat.deleteForMe'), value: 'me', danger: !canEveryone }].filter(Boolean),
             });
             if (scope) await chat.deleteMessage(msg, scope);
             break;
@@ -112,17 +113,17 @@ export default function ChatWindow({ conversation }) {
         <MessageList conversation={conversation} page={page} meId={user.id} onAction={onMessageAction} />
       </div>
       {!isMember ? (
-        <div className="bg-panel-2 px-6 py-4 text-center text-sm text-ink-2">You can't send messages to this group because you're no longer a member.</div>
+        <div className="bg-panel-2 px-6 py-4 text-center text-sm text-ink-2">{t('chat.notMember')}</div>
       ) : blocked ? (
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 bg-panel-2 px-6 py-4 text-center text-sm text-ink-2">
-          <span>You blocked this contact. Unblock to send messages.</span>
+          <span>{t('chat.blockedBanner')}</span>
           <button onClick={unblock} className="rounded-full bg-brand px-4 py-1.5 text-sm font-medium text-white">
-            Unblock
+            {t('chat.unblockBtn')}
           </button>
         </div>
       ) : readOnly ? (
         <div className="flex items-center justify-center gap-2 bg-panel-2 px-6 py-4 text-center text-sm text-ink-2">
-          <ShieldAlert size={16} /> {conversation.type === 'channel' ? 'Only the channel owner can post' : 'Only admins can send messages'}
+          <ShieldAlert size={16} /> {conversation.type === 'channel' ? t('chat.onlyOwnerPost') : t('chat.onlyAdmins')}
         </div>
       ) : (
         <Composer key={conversation.id} conversation={conversation} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} editing={editing} onCancelEdit={() => setEditing(null)} />

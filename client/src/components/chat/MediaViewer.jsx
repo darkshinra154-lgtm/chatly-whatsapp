@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Download } from 'lucide-react';
 import { Avatar } from '../common/ui';
 import { relativeTime } from '../../utils/format';
+import { t } from '../../i18n';
 
 /** Full-screen image viewer (lightbox). */
 export default function MediaViewer({ message, conversation, onClose }) {
@@ -20,10 +21,10 @@ export default function MediaViewer({ message, conversation, onClose }) {
           <div className="truncate font-medium">{sender.name}</div>
           <div className="text-xs opacity-70">{relativeTime(message.createdAt)}</div>
         </div>
-        <a href={message.media.url} download={message.media.fileName} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10" aria-label="Download">
+        <a href={message.media.url} download={message.media.fileName} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10" aria-label={t("common.download")}>
           <Download size={20} />
         </a>
-        <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10" aria-label="Close">
+        <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10" aria-label={t("common.close")}>
           <X size={22} />
         </button>
       </header>

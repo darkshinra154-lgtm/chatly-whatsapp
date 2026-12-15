@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { callLabel, formatBytes, formatDuration, initials, isEmojiOnly, linkifyParts, messagePreview } from '../utils/format';
+import { t } from '../i18n';
 
 describe('format utils', () => {
   it('formats durations', () => {
@@ -32,9 +33,9 @@ describe('format utils', () => {
   });
 
   it('describes messages for previews', () => {
-    expect(messagePreview({ type: 'voice', media: { duration: 5 } })).toBe('🎤 Voice message (0:05)');
-    expect(messagePreview({ deleted: true, senderId: 'me' }, 'me')).toBe('You deleted this message');
-    expect(callLabel({ callType: 'video', status: 'missed' }, false)).toBe('Missed video call');
-    expect(callLabel({ callType: 'voice', status: 'completed', duration: 65 }, true)).toBe('Outgoing voice call · 1:05');
+    expect(messagePreview({ type: 'voice', media: { duration: 5 } })).toBe(`🎤 ${t('msg.voice')} (0:05)`);
+    expect(messagePreview({ deleted: true, senderId: 'me' }, 'me')).toBe(t('msg.youDeleted'));
+    expect(callLabel({ callType: 'video', status: 'missed' }, false)).toBe(t('call.missedThem', { kind: t('call.video') }));
+    expect(callLabel({ callType: 'voice', status: 'completed', duration: 65 }, true)).toBe(`${t('call.outgoing')} · ${t('call.voice')} · 1:05`);
   });
 });

@@ -7,6 +7,7 @@ import { conversationApi, messageApi, uploadApi } from '../services/api';
 import { emitAck } from '../services/socket';
 import { useSocket } from './SocketContext';
 import { useAuth } from './AuthContext';
+import { t } from '../i18n';
 import { useUI } from './UIContext';
 import { MESSAGE_PAGE_SIZE } from '../config';
 import { userApi } from '../services/api';
@@ -200,7 +201,7 @@ export function ChatProvider({ children }) {
 
     const openChat = async (id) => {
       dispatch({ type: 'SET_ACTIVE', id });
-      if (!stateRef.current.conversations[id]) await fetchConversation(id).catch(() => ui.error('Chat not found'));
+      if (!stateRef.current.conversations[id]) await fetchConversation(id).catch(() => ui.error(t('list.chatNotFound')));
       if (!stateRef.current.messages[id]?.loaded) await loadMessages(id).catch((e) => ui.error(e.message));
       markRead(id);
     };
@@ -281,11 +282,11 @@ export function ChatProvider({ children }) {
     const toggleStar = async (msg) => {
       const r = await messageApi.star(msg.id);
       dispatch({ type: 'MSG_PATCH', convId: msg.conversationId, id: msg.id, patch: { starred: r.starred } });
-      ui.success(r.starred ? 'Message starred' : 'Message unstarred');
+      ui.success(r.starred ? t('list.starredToast') : t('list.unstarredToast'));
     };
     const forward = async (msg, conversationIds) => {
       await messageApi.forward(msg.id, conversationIds);
-      ui.success(conversationIds.length > 1 ? `Forwarded to ${conversationIds.length} chats` : 'Message forwarded');
+      ui.success(conversationIds.length > 1 ? t('list.forwardedToToast', { n: conversationIds.length }) : t('list.forwardedToast'));
     };
 
     const chatAction = async (id, action, extra) => {
@@ -401,7 +402,7 @@ export function ChatProvider({ children }) {
       },
       'conversation:updated': (conv) => dispatch({ type: 'CONV_UPSERT', conv }),
       'conversation:removed': ({ id }) => {
-        if (stateRef.current.activeId === id) ui.toast('You are no longer a member of this chat');
+        if (stateRef.current.activeId === id) ui.toast(t('list.leftChatToast'));
         dispatch({ type: 'CONV_REMOVE', id });
       },
     };

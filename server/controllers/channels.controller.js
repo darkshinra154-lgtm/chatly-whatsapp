@@ -1,4 +1,4 @@
-const { isValidObjectId } = require('mongoose');
+const { isValidObjectId } = require('../services/jsondb');
 const { Conversation } = require('../models');
 const { badRequest, forbidden, notFound } = require('../utils/AppError');
 const { processUpload } = require('../services/media.service');
@@ -48,8 +48,8 @@ async function discover(req, res) {
 async function follow(req, res) {
   const conv = await loadChannel(req.params.id);
   if (!conv.isMember(req.user._id)) {
-    conv.participants.addToSet(req.user._id);
-    conv.memberSettings.push({ user: req.user._id, joinedAt: new Date() });
+    if (!conv.participants.some((p) => String(p._id || p) === String(req.user._id))) conv.participants.push(String(req.user._id));
+    conv.memberSettings.push({ user: String(req.user._id), joinedAt: new Date().toISOString() });
     await conv.save();
     realtime.joinConversation([req.user._id], conv._id);
     await broadcastConversation(conv._id);
@@ -60,8 +60,8 @@ async function follow(req, res) {
 async function unfollow(req, res) {
   const conv = await loadChannel(req.params.id);
   if (String(conv.createdBy) === String(req.user._id)) throw badRequest('The owner can delete the channel instead of unfollowing');
-  conv.participants.pull(req.user._id);
-  conv.memberSettings = conv.memberSettings.filter((m) => String(m.user) !== String(req.user._id));
+  conv.participants = conv.participants.filter((p) => String(p._id || p) !== String(req.user._id));
+  conv.memberSettings = conv.memberSettings.filter((m) => String(m.user && m.user._id ? m.user._id : m.user) !== String(req.user._id));
   await conv.save();
   await broadcastConversation(conv._id);
   res.json({ ok: true });
@@ -73,7 +73,7 @@ async function update(req, res) {
   const { name, description } = req.body;
   let oldImage = null;
   if (req.file) {
-    oldImage = conv.image ? conv.image.toObject() : null;
+    oldImage = conv.image ? structuredClone(conv.image) : null;
     conv.image = await processUpload(req.file, { purpose: 'group' });
   }
   if (name !== undefined) conv.name = name;
@@ -88,7 +88,7 @@ async function remove(req, res) {
   const conv = await loadChannel(req.params.id);
   if (!conv.isAdmin(req.user._id)) throw forbidden('Only the channel owner can delete it');
   await broadcastConversation(conv._id);
-  const image = conv.image ? conv.image.toObject() : null;
+  const image = conv.image ? structuredClone(conv.image) : null;
   await Conversation.deleteOne({ _id: conv._id });
   await removeMedia(image);
   res.json({ ok: true });

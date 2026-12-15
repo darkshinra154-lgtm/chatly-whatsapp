@@ -8,20 +8,21 @@ import { useUI } from './UIContext';
 import { callApi } from '../services/api';
 import { emitAck } from '../services/socket';
 import { startRinging } from '../utils/sound';
+import { t } from '../i18n';
 
 const CallContext = createContext(null);
 const IDLE = { status: 'idle' };
 
-const END_MESSAGES = {
-  rejected: 'Call declined',
-  missed: 'No answer',
-  busy: 'User is busy',
+const END_MESSAGES = () => ({
+  rejected: t('callErr.declined'),
+  missed: t('callErr.noAnswer'),
+  busy: t('callErr.busy'),
   'answered-elsewhere': null,
-};
+});
 
 async function getMedia(type) {
   if (!navigator.mediaDevices?.getUserMedia) {
-    throw new Error(window.isSecureContext ? 'Your browser does not support calls' : 'Calls need HTTPS or localhost (see README → Phone testing)');
+    throw new Error(window.isSecureContext ? t('callErr.unsupported') : t('callErr.https'));
   }
   try {
     return await navigator.mediaDevices.getUserMedia({
@@ -29,9 +30,9 @@ async function getMedia(type) {
       video: type === 'video' ? { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } : false,
     });
   } catch (err) {
-    if (err.name === 'NotAllowedError') throw new Error('Microphone/camera permission was denied', { cause: err });
-    if (err.name === 'NotFoundError') throw new Error(type === 'video' ? 'No camera or microphone found' : 'No microphone found', { cause: err });
-    throw new Error('Could not access microphone/camera', { cause: err });
+    if (err.name === 'NotAllowedError') throw new Error(t('callErr.permissionDenied'), { cause: err });
+    if (err.name === 'NotFoundError') throw new Error(type === 'video' ? t('callErr.noDevice') : t('callErr.noMic'), { cause: err });
+    throw new Error(t('callErr.accessFailed'), { cause: err });
   }
 }
 
@@ -112,9 +113,9 @@ export function CallProvider({ children }) {
       } else if (st === 'disconnected') {
         update({ reconnecting: true });
         clearTimeout(disconnectTimer.current);
-        disconnectTimer.current = setTimeout(() => hangUp('Connection lost'), 10000);
+        disconnectTimer.current = setTimeout(() => hangUp(t('callErr.connectionLost')), 10000);
       } else if (st === 'failed') {
-        hangUp(iceConfig.current?.turnConfigured ? 'Connection failed' : 'Could not connect – a TURN server may be required on this network');
+        hangUp(iceConfig.current?.turnConfigured ? t('callErr.connectionFailed') : t('callErr.needTurn'));
       }
     };
     return pc;
@@ -129,7 +130,7 @@ export function CallProvider({ children }) {
   // ---------- outgoing ----------
   const startCall = useCallback(
     async (conversation, type) => {
-      if (callRef.current.status !== 'idle' && callRef.current.status !== 'ended') return ui.error('You are already in a call');
+      if (callRef.current.status !== 'idle' && callRef.current.status !== 'ended') return ui.error(t('callErr.alreadyInCall'));
       const peer = conversation.participants.find((p) => p.id === conversation.otherUserId) || { name: conversation.name, avatar: conversation.avatar };
       update({ status: 'preparing', type, peer, conversationId: conversation.id, direction: 'outgoing', muted: false, cameraOff: false, remoteMedia: { audio: true, video: type === 'video' } });
       try {
@@ -178,7 +179,7 @@ export function CallProvider({ children }) {
     (message) => {
       const c = callRef.current;
       if (c.callId) socket?.emit('call:end', { callId: c.callId });
-      cleanup(typeof message === 'string' ? message : c.connectedAt ? 'Call ended' : null);
+      cleanup(typeof message === 'string' ? message : c.connectedAt ? t('callErr.ended') : null);
     },
     [socket, cleanup]
   );
@@ -220,7 +221,7 @@ export function CallProvider({ children }) {
       localRef.current.addTrack(track);
       setLocalStream(new MediaStream(localRef.current.getTracks()));
     } catch {
-      ui.error('Could not switch camera on this device');
+      ui.error(t('callErr.switchFailed'));
     }
   }, [ui]);
 
@@ -234,7 +235,7 @@ export function CallProvider({ children }) {
         ring('incoming');
         if (document.visibilityState === 'hidden' && 'Notification' in window && Notification.permission === 'granted') {
           try {
-            const n = new Notification(`Incoming ${data.type} call`, { body: data.caller.name, tag: data.callId, icon: '/favicon.svg', requireInteraction: true });
+            const n = new Notification(t('callErr.incoming', { kind: data.type === 'video' ? t('callErr.video') : t('callErr.voice') }), { body: data.caller.name, tag: data.callId, icon: '/favicon.svg', requireInteraction: true });
             n.onclick = () => window.focus();
           } catch {
             /* ignore */
@@ -251,7 +252,7 @@ export function CallProvider({ children }) {
           await pc.setLocalDescription(offer);
           socket.emit('call:offer', { callId, sdp: { type: offer.type, sdp: offer.sdp } });
         } catch {
-          hangUp('Could not start the call');
+          hangUp(t('callErr.startFailed'));
         }
       },
       'call:offer': async ({ callId, sdp }) => {
@@ -281,10 +282,10 @@ export function CallProvider({ children }) {
       'call:end': ({ callId, status, reason }) => {
         if (callRef.current.callId !== callId) return;
         const c = callRef.current;
-        let msg = c.connectedAt ? 'Call ended' : END_MESSAGES[reason] ?? END_MESSAGES[status] ?? 'Call ended';
-        if (c.direction === 'incoming' && !c.connectedAt && reason !== 'answered-elsewhere') msg = 'Missed call';
+        let msg = c.connectedAt ? t('callErr.ended') : END_MESSAGES()[reason] ?? END_MESSAGES()[status] ?? t('callErr.ended');
+        if (c.direction === 'incoming' && !c.connectedAt && reason !== 'answered-elsewhere') msg = t('callErr.missed');
         if (reason === 'answered-elsewhere') msg = null;
-        if (reason === 'disconnected' && c.connectedAt) msg = 'Call disconnected';
+        if (reason === 'disconnected' && c.connectedAt) msg = t('callErr.connectionLost');
         cleanup(msg);
       },
     };

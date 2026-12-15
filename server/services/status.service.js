@@ -1,5 +1,5 @@
-const { Types } = require('mongoose');
 const { Status, Conversation } = require('../models');
+const { isValidObjectId } = require('../services/jsondb');
 const { contactIdsOf } = require('./conversation.service');
 const { removeMedia } = require('./storage');
 const { forbidden, notFound } = require('../utils/AppError');
@@ -36,7 +36,7 @@ async function canView(status, viewerId) {
 }
 
 async function loadViewable(statusId, viewerId) {
-  if (!Types.ObjectId.isValid(statusId)) throw notFound('Status not found');
+  if (!isValidObjectId(statusId)) throw notFound('Status not found');
   const status = await Status.findById(statusId).populate('user', 'name avatar privacy');
   if (!status || status.expiresAt <= new Date()) throw notFound('Status not found or expired');
   if (!(await canView(status, viewerId))) throw forbidden('You cannot view this status');

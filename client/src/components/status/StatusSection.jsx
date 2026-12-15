@@ -6,6 +6,7 @@ import { useUI } from '../../context/UIContext';
 import { useSocketEvent } from '../../context/SocketContext';
 import { Avatar, EmptyState, IconButton, SectionHeader, Skeleton } from '../common/ui';
 import { relativeTime } from '../../utils/format';
+import { t } from '../../i18n';
 
 const StatusViewer = lazy(() => import('./StatusViewer'));
 const StatusComposer = lazy(() => import('./StatusComposer'));
@@ -51,11 +52,11 @@ export default function StatusSection() {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <SectionHeader
-        title="Status"
+        title={t("status.title")}
         actions={
           <>
-            <IconButton icon={Type} label="Text status" onClick={() => setComposer('text')} />
-            <IconButton icon={Camera} label="Photo or video status" onClick={() => setComposer('media')} />
+            <IconButton icon={Type} label={t("status.textStatus")} onClick={() => setComposer('text')} />
+            <IconButton icon={Camera} label={t("status.mediaStatus")} onClick={() => setComposer('media')} />
           </>
         }
       />
@@ -73,9 +74,9 @@ export default function StatusSection() {
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[16px]">My status</div>
+            <div className="text-[16px]">{t("status.myStatus")}</div>
             <div className="text-[13px] text-ink-2">
-              {me.statuses.length ? `${me.statuses.length} update${me.statuses.length > 1 ? 's' : ''} · ${relativeTime(me.statuses[me.statuses.length - 1].createdAt)}` : 'Tap to add a status update'}
+              {me.statuses.length ? t('status.updatesCount', { n: me.statuses.length, time: relativeTime(me.statuses[me.statuses.length - 1].createdAt) }) : t('status.tapToAdd')}
             </div>
           </div>
         </button>
@@ -84,17 +85,17 @@ export default function StatusSection() {
           <Skeleton rows={4} />
         ) : (
           <>
-            {recent.length > 0 && <div className="px-6 pt-4 pb-2 text-[13px] font-medium tracking-wide text-brand uppercase">Recent updates</div>}
+            {recent.length > 0 && <div className="px-6 pt-4 pb-2 text-[13px] font-medium tracking-wide text-brand uppercase">{t("status.recent")}</div>}
             {recent.map((g, i) => (
               <Row key={g.user.id} group={g} list={recent} i={i} />
             ))}
-            {viewed.length > 0 && <div className="px-6 pt-4 pb-2 text-[13px] font-medium tracking-wide text-ink-2 uppercase">Viewed updates</div>}
+            {viewed.length > 0 && <div className="px-6 pt-4 pb-2 text-[13px] font-medium tracking-wide text-ink-2 uppercase">{t("status.viewed")}</div>}
             {viewed.map((g, i) => (
               <Row key={g.user.id} group={g} list={viewed} i={i} />
             ))}
-            {!recent.length && !viewed.length && <EmptyState icon={CircleDashed} title="No updates" text="Status updates from your contacts appear here and disappear after 24 hours." />}
+            {!recent.length && !viewed.length && <EmptyState icon={CircleDashed} title={t("status.noUpdates")} text={t("status.empty")} />}
             <p className="flex items-center justify-center gap-1.5 px-6 py-6 text-center text-xs text-ink-2">
-              <Lock size={12} /> Your status is visible to {user.privacy?.status === 'everyone' ? 'everyone you chat with' : 'your contacts'} by default (Settings → Privacy).
+              <Lock size={12} /> {t('status.privacyNote', { audience: user.privacy?.status === 'everyone' ? t('status.audienceChats') : t('status.audienceContacts') })}
             </p>
           </>
         )}
