@@ -1,9 +1,10 @@
 import { memo, useRef, useState } from 'react';
-import { ChevronDown, Star, Forward, Ban, FileText, FileArchive, Download, Phone, Video, PhoneMissed, Play, RotateCcw, Trash2 } from 'lucide-react';
-import { useIsMobile, useLongPress } from '../../hooks';
+import { ChevronDown, Star, Forward, Ban, FileText, FileArchive, Download, Phone, Video, PhoneMissed, Play, RotateCcw, Trash2, Reply } from 'lucide-react';
+import { useIsMobile, useLongPress, useSwipeToReply } from '../../hooks';
 import { Ticks } from './Ticks';
 import AudioPlayer from './AudioPlayer';
 import MessageActions from './MessageActions';
+import { BubbleTail } from '../common/icons';
 import { ProgressBar } from '../common/ui';
 import { callLabel, colorFor, formatBytes, formatTime, isEmojiOnly, linkifyParts, messagePreview } from '../../utils/format';
 
@@ -63,6 +64,7 @@ function MessageBubble({ message: m, conversation, mine, first, meId, highlight,
   const isMobile = useIsMobile();
   const [menuOpen, setMenuOpen] = useState(false);
   const longPress = useLongPress(() => !m.deleted && !m.pending && setMenuOpen(true));
+  const { drag: swipe, handlers: swipeHandlers } = useSwipeToReply(() => !m.deleted && !m.pending && onAction('reply', m));
   const group = conversation.type === 'group';
   const bubbleRef = useRef(null);
   const onJump = (id) => {
@@ -113,6 +115,7 @@ function MessageBubble({ message: m, conversation, mine, first, meId, highlight,
       <div className={`relative flex max-w-[88%] flex-col sm:max-w-[75%] lg:max-w-[65%] ${mine ? 'items-end' : 'items-start'}`}>
         <div
           {...(isMobile ? longPress : {})}
+          {...swipeHandlers}
           onContextMenu={(e) => {
             if (m.deleted || m.pending) return;
             e.preventDefault();
@@ -120,14 +123,24 @@ function MessageBubble({ message: m, conversation, mine, first, meId, highlight,
           }}
           ref={bubbleRef}
           onDoubleClick={() => !isMobile && !m.deleted && !m.pending && onAction('react', m, '❤️')}
-          className={`relative min-w-[90px] rounded-lg shadow-[0_1px_0.5px_rgba(11,20,26,.13)] ${isMobile ? 'no-select' : ''} ${
+          style={{
+            transform: swipe.dx ? `translateX(${swipe.dx}px)` : undefined,
+            transition: swipe.engaged ? 'none' : 'transform 0.18s ease',
+          }}
+          className={`relative min-w-[90px] touch-pan-y rounded-lg shadow-[0_1px_0.5px_rgba(11,20,26,.13)] ${isMobile || swipe.engaged ? 'no-select' : ''} ${
             emojiOnly ? 'bg-transparent shadow-none' : mine ? 'bg-bubble-out' : 'bg-bubble-in'
           } ${first && !emojiOnly ? (mine ? 'rounded-tr-none' : 'rounded-tl-none') : ''} ${hasVisual ? 'p-1' : 'px-2 pt-1.5 pb-2'}`}
         >
-          {first && !emojiOnly && (
+          {swipe.dx > 6 && (
             <span
-              className={`absolute top-0 h-3 w-2 ${mine ? '-right-2 bg-bubble-out [clip-path:polygon(0_0,100%_0,0_100%)]' : '-left-2 bg-bubble-in [clip-path:polygon(0_0,100%_0,100%_100%)]'}`}
-            />
+              className="pointer-events-none absolute top-1/2 -left-9 z-[2] grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-panel shadow-md"
+              style={{ opacity: Math.min(1, swipe.dx / 48), transform: `translateY(-50%) translateX(${-swipe.dx}px)`, color: swipe.dx >= 64 ? 'var(--color-brand)' : 'var(--icon)' }}
+            >
+              <Reply size={17} />
+            </span>
+          )}
+          {first && !emojiOnly && (
+            <BubbleTail mine={mine} className={hasVisual ? 'mt-1' : ''} style={{ color: mine ? 'var(--bubble-out)' : 'var(--bubble-in)' }} />
           )}
 
           {!m.deleted && !m.pending && !isMobile && (

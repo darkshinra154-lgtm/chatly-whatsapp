@@ -47,6 +47,80 @@ export function useLongPress(callback, ms = 450) {
   };
 }
 
+/**
+ * Swipe-to-reply: drag a message bubble horizontally (WhatsApp-style) → callback.
+ * Returns pointer handlers plus the current drag offset for the bubble transform.
+ */
+export function useSwipeToReply(onTrigger, { threshold = 64, max = 96 } = {}) {
+  const gesture = useRef({ startX: 0, startY: 0, id: null, engaged: false, moved: false, dx: 0 });
+  const [drag, setDrag] = useState({ dx: 0, engaged: false });
+
+  const reset = useCallback(() => {
+    gesture.current = { startX: 0, startY: 0, id: null, engaged: false, moved: false, dx: 0 };
+    setDrag({ dx: 0, engaged: false });
+  }, []);
+
+  const onPointerDown = useCallback((e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target.closest?.('button, a, input, textarea, video, audio')) return;
+    gesture.current = { startX: e.clientX, startY: e.clientY, id: e.pointerId, engaged: false, moved: false, dx: 0 };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  }, []);
+
+  const onPointerMove = useCallback(
+    (e) => {
+      const g = gesture.current;
+      if (g.id !== e.pointerId) return;
+      const dx = e.clientX - g.startX;
+      const dy = e.clientY - g.startY;
+      if (!g.engaged) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+          g.id = null; // vertical scroll intent → give up
+          return;
+        }
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) g.engaged = true;
+        else return;
+      }
+      g.moved = true;
+      g.dx = Math.max(0, Math.min(dx, max));
+      setDrag({ dx: g.dx, engaged: true });
+    },
+    [max]
+  );
+
+  const onPointerEnd = useCallback(
+    (e) => {
+      const g = gesture.current;
+      if (g.id !== e.pointerId) return;
+      if (g.engaged && g.dx >= threshold) {
+        navigator.vibrate?.(10);
+        onTrigger();
+      }
+      reset();
+    },
+    [onTrigger, reset, threshold]
+  );
+
+  /** Swallow the click that follows a drag so media/buttons underneath don't fire. */
+  const onClickCapture = useCallback((e) => {
+    if (!gesture.current.moved) return;
+    e.preventDefault();
+    e.stopPropagation();
+    gesture.current.moved = false;
+  }, []);
+
+  return {
+    drag,
+    handlers: {
+      onPointerDown,
+      onPointerMove,
+      onPointerUp: onPointerEnd,
+      onPointerCancel: reset,
+      onClickCapture,
+    },
+  };
+}
+
 /** Voice recording with the MediaRecorder API. */
 export function useVoiceRecorder() {
   const [state, setState] = useState('idle'); // idle | recording | preview

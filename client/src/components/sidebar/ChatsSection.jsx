@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Archive, ArrowLeft, Bell, MessageSquarePlus, MoreVertical, Users, Star, Settings, LogOut, MessageCircle, Search } from 'lucide-react';
+import { Archive, ArrowLeft, Bell, MoreVertical, Users, Star, Settings, LogOut, MessageCircle, Search, X } from 'lucide-react';
 import { useChatActions, useChatState, useSortedConversations } from '../../context/ChatContext';
 import { useAuth } from '../../context/AuthContext';
 import { useUI } from '../../context/UIContext';
 import { useNotifications } from '../../context/NotificationContext';
 import { useDebounce, useIsMobile } from '../../hooks';
 import { searchApi } from '../../services/api';
-import { EmptyState, IconButton, Menu, SearchInput, Skeleton } from '../common/ui';
+import { EmptyState, IconButton, Menu, Skeleton } from '../common/ui';
+import { IconArchive, IconChats, IconMenu, IconNewChat, IconSearch } from '../common/icons';
 import ChatListItem from './ChatListItem';
 import SearchResults from './SearchResults';
 
@@ -84,7 +85,7 @@ export default function ChatsSection({ archived = false, onNavigate }) {
   const menuItems = [
     { label: 'New group', icon: Users, onClick: () => onNavigate('newGroup') },
     { label: 'Starred messages', icon: Star, onClick: () => onNavigate('starred') },
-    { label: 'Archived chats', icon: Archive, onClick: () => onNavigate('archived') },
+    { label: 'Archived', icon: IconArchive, onClick: () => onNavigate('archived') },
     { label: 'Settings', icon: Settings, onClick: () => onNavigate('settings') },
     {
       label: 'Log out',
@@ -94,25 +95,48 @@ export default function ChatsSection({ archived = false, onNavigate }) {
     },
   ];
 
+  const counts = {
+    all: list.filter((c) => !c.archived).length,
+    unread: list.filter((c) => !c.archived && c.unreadCount > 0).length,
+    groups: list.filter((c) => !c.archived && c.type === 'group').length,
+  };
+
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <header className="flex h-[60px] shrink-0 items-center gap-1 px-3 md:h-[64px]">
+      <header className="flex h-[60px] shrink-0 items-center gap-1.5 px-4 md:h-[64px]">
         {archived ? (
           <>
             <IconButton icon={ArrowLeft} label="Back" onClick={() => onNavigate('chats')} />
-            <h1 className="flex-1 pl-2 text-[19px] font-semibold">Archived</h1>
+            <h1 className="flex-1 pl-1 text-[19px] font-semibold">Archived</h1>
           </>
         ) : (
           <>
-            <h1 className={`flex-1 pl-2 text-[22px] font-bold ${isMobile ? 'text-brand-dark dark:text-ink' : ''}`}>{isMobile ? 'Chatly' : 'Chats'}</h1>
+            <h1 className={`flex-1 pl-1 text-[22px] font-bold ${isMobile ? 'text-brand-dark dark:text-ink' : ''}`}>{isMobile ? 'Chatly' : 'Chats'}</h1>
             {isMobile && <IconButton icon={Bell} label="Notifications" onClick={() => onNavigate('notifications')} badge={unreadCount} />}
-            {!isMobile && <IconButton icon={MessageSquarePlus} label="New chat" onClick={() => onNavigate('newChat')} />}
-            <Menu trigger={<IconButton icon={MoreVertical} label="Menu" />} items={menuItems} />
+            {!isMobile && <IconButton icon={IconNewChat} label="New chat" onClick={() => onNavigate('newChat')} />}
+            <Menu trigger={<IconButton icon={IconMenu} label="Menu" />} items={menuItems} />
           </>
         )}
       </header>
 
-      {!archived && <SearchInput value={q} onChange={setQ} placeholder="Search chats, people, messages" />}
+      {!archived && (
+        <div className="px-3 pb-2">
+          <div className="flex h-9 items-center gap-3 rounded-lg bg-panel-2 px-3 text-icon">
+            <IconSearch size={17} />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search or start a new chat"
+              className="min-w-0 flex-1 bg-transparent text-[14.5px] text-ink outline-none placeholder:text-ink-2"
+            />
+            {q && (
+              <button onClick={() => setQ('')} aria-label="Clear search" className="text-icon">
+                <X size={16} />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {!archived && !results && (
         <div className="flex gap-2 px-3 pb-2">
@@ -120,9 +144,10 @@ export default function ChatsSection({ archived = false, onNavigate }) {
             <button
               key={f.id}
               onClick={() => setFilter(f.id)}
-              className={`rounded-full px-3 py-1 text-sm transition ${filter === f.id ? 'bg-brand/15 font-medium text-brand-dark dark:text-accent' : 'bg-panel-2 text-ink-2 hover:bg-hover'}`}
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-sm transition ${filter === f.id ? 'bg-brand/15 font-medium text-brand-dark dark:text-accent' : 'bg-panel-2 text-ink-2 hover:bg-hover'}`}
             >
               {f.label}
+              {counts[f.id] > 0 && <span className={`text-xs ${filter === f.id ? 'text-brand-dark dark:text-accent' : 'text-ink-2'}`}>{counts[f.id]}</span>}
             </button>
           ))}
         </div>
@@ -138,7 +163,7 @@ export default function ChatsSection({ archived = false, onNavigate }) {
             {archived && <p className="px-6 py-3 text-center text-[13px] text-ink-2">These chats stay archived when new messages are received.</p>}
             {!archived && archivedCount > 0 && filter === 'all' && (
               <button onClick={() => onNavigate('archived')} className="flex h-12 w-full items-center gap-6 px-6 hover:bg-hover">
-                <Archive size={20} className="text-brand" />
+                <IconArchive size={20} className="text-brand" />
                 <span className="flex-1 text-left">Archived</span>
                 {archivedUnread > 0 && <span className="text-xs font-medium text-brand">{archivedUnread}</span>}
               </button>
@@ -168,8 +193,8 @@ export default function ChatsSection({ archived = false, onNavigate }) {
       </div>
 
       {isMobile && !archived && (
-        <button onClick={() => onNavigate('newChat')} aria-label="New chat" className="absolute right-4 bottom-4 grid h-14 w-14 place-items-center rounded-2xl bg-brand text-white shadow-lg active:scale-95">
-          <MessageSquarePlus size={24} />
+        <button onClick={() => onNavigate('newChat')} aria-label="New chat" className="absolute right-4 bottom-4 grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-lg active:scale-95">
+          <IconNewChat size={26} />
         </button>
       )}
     </div>
