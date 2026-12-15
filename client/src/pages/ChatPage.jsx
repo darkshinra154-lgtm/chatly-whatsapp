@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { MessageCircle, CircleDashed, Phone, Star, Bell, Settings } from 'lucide-react';
 import { useChatActions, useChatState } from '../context/ChatContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useAuth } from '../context/AuthContext';
@@ -7,6 +6,7 @@ import { useSocketEvent, useSocket } from '../context/SocketContext';
 import { useIsMobile } from '../hooks';
 import { Avatar, Spinner } from '../components/common/ui';
 import { Logo } from '../components/common/Logo';
+import { IconBell, IconCalls, IconChats, IconSettings, IconStar, IconStatus } from '../components/common/icons';
 import ChatsSection from '../components/sidebar/ChatsSection';
 import ChatWindow from '../components/chat/ChatWindow';
 import CallScreen from '../components/calls/CallScreen';
@@ -21,9 +21,9 @@ const SettingsSection = lazy(() => import('../components/settings/SettingsSectio
 const ContactInfo = lazy(() => import('../components/chat/ContactInfo'));
 
 const NAV = [
-  { id: 'chats', label: 'Chats', icon: MessageCircle },
-  { id: 'status', label: 'Status', icon: CircleDashed },
-  { id: 'calls', label: 'Calls', icon: Phone },
+  { id: 'chats', label: 'Chats', icon: IconChats },
+  { id: 'status', label: 'Status', icon: IconStatus },
+  { id: 'calls', label: 'Calls', icon: IconCalls },
 ];
 
 function NavButton({ item, active, onClick, badge, dot }) {
@@ -109,7 +109,7 @@ export default function ChatPage() {
     }
   };
 
-  const mobileTabs = [...NAV, { id: 'settings', label: 'Settings', icon: Settings }];
+  const mobileTabs = [...NAV, { id: 'settings', label: 'Settings', icon: IconSettings }];
 
   return (
     <div className="flex h-dvh w-full justify-center bg-app 2xl:py-5">
@@ -121,10 +121,10 @@ export default function ChatPage() {
               <NavButton key={item.id} item={item} active={section === item.id || (item.id === 'chats' && section === 'archived')} onClick={() => go(item.id)} badge={item.id === 'chats' ? unreadChats : 0} dot={item.id === 'status' && statusDot} />
             ))}
             <div className="my-1 h-px w-8 bg-line" />
-            <NavButton item={{ id: 'starred', label: 'Starred messages', icon: Star }} active={section === 'starred'} onClick={() => go('starred')} />
-            <NavButton item={{ id: 'notifications', label: 'Notifications', icon: Bell }} active={section === 'notifications'} onClick={() => go('notifications')} badge={unreadCount} />
+            <NavButton item={{ id: 'starred', label: 'Starred messages', icon: IconStar }} active={section === 'starred'} onClick={() => go('starred')} />
+            <NavButton item={{ id: 'notifications', label: 'Notifications', icon: IconBell }} active={section === 'notifications'} onClick={() => go('notifications')} badge={unreadCount} />
             <div className="flex-1" />
-            <NavButton item={{ id: 'settings', label: 'Settings', icon: Settings }} active={section === 'settings'} onClick={() => go('settings')} />
+            <NavButton item={{ id: 'settings', label: 'Settings', icon: IconSettings }} active={section === 'settings'} onClick={() => go('settings')} />
             <button onClick={() => go('profile')} title="Profile" aria-label="Profile" className={`rounded-full ${section === 'profile' ? 'ring-2 ring-brand' : ''}`}>
               <Avatar user={user} size={34} />
             </button>

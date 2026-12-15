@@ -4,6 +4,7 @@ import { useIsMobile, useLongPress } from '../../hooks';
 import { Ticks } from './Ticks';
 import AudioPlayer from './AudioPlayer';
 import MessageActions from './MessageActions';
+import { BubbleTail } from '../common/icons';
 import { ProgressBar } from '../common/ui';
 import { callLabel, colorFor, formatBytes, formatTime, isEmojiOnly, linkifyParts, messagePreview } from '../../utils/format';
 
@@ -125,9 +126,7 @@ function MessageBubble({ message: m, conversation, mine, first, meId, highlight,
           } ${first && !emojiOnly ? (mine ? 'rounded-tr-none' : 'rounded-tl-none') : ''} ${hasVisual ? 'p-1' : 'px-2 pt-1.5 pb-2'}`}
         >
           {first && !emojiOnly && (
-            <span
-              className={`absolute top-0 h-3 w-2 ${mine ? '-right-2 bg-bubble-out [clip-path:polygon(0_0,100%_0,0_100%)]' : '-left-2 bg-bubble-in [clip-path:polygon(0_0,100%_0,100%_100%)]'}`}
-            />
+            <BubbleTail mine={mine} className={hasVisual ? 'mt-1' : ''} style={{ color: mine ? 'var(--bubble-out)' : 'var(--bubble-in)' }} />
           )}
 
           {!m.deleted && !m.pending && !isMobile && (

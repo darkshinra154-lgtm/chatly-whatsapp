@@ -43,15 +43,15 @@ function ChatListItem({ conv, active, meId, typing, onOpen, onAction }) {
       <Avatar user={other || { id: conv.id, name: conv.name, avatar: conv.avatar }} group={conv.type === 'group' && !conv.avatar} size={49} online={other?.isOnline} />
       <div className="flex h-full min-w-0 flex-1 flex-col justify-center gap-0.5 border-b border-line pr-3">
         <div className="flex items-baseline gap-2">
-          <span className="min-w-0 flex-1 truncate text-[16px]">{conv.name}</span>
+          <span className={`min-w-0 flex-1 truncate text-[16px] ${conv.unreadCount > 0 ? 'font-medium' : ''}`}>{conv.name}</span>
           <span className={`shrink-0 text-xs ${conv.unreadCount && !conv.muted ? 'font-medium text-brand' : 'text-ink-2'}`}>{listTime(last?.createdAt || conv.lastMessageAt)}</span>
         </div>
         <div className="flex items-center gap-1.5 text-sm text-ink-2">
-          <div className="min-w-0 flex-1 truncate">{preview}</div>
+          <div className={`min-w-0 flex-1 truncate ${conv.unreadCount > 0 ? 'font-medium text-ink' : ''}`}>{preview}</div>
           {conv.muted && <BellOff size={15} className="shrink-0" />}
           {conv.pinned && <Pin size={15} className="shrink-0 rotate-45" />}
           {conv.unreadCount > 0 && (
-            <span className={`grid h-5 min-w-5 shrink-0 place-items-center rounded-full px-1.5 text-[11px] font-semibold text-white ${conv.muted ? 'bg-ink-2' : 'bg-brand'}`}>
+            <span className={`grid h-5 min-w-5 shrink-0 place-items-center rounded-full px-1.5 text-[11px] font-semibold ${conv.muted ? 'bg-ink-2 text-white' : 'bg-accent text-[#111b21]'}`}>
               {conv.unreadCount > 99 ? '99+' : conv.unreadCount}
             </span>
           )}

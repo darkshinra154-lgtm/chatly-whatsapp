@@ -1,4 +1,4 @@
-import { ArrowLeft, Phone, Video, Search, MoreVertical, Info, BellOff, Bell, Pin, PinOff, Archive, Eraser, Trash2, LogOut, Mic } from 'lucide-react';
+import { ArrowLeft, Info, BellOff, Bell, Pin, PinOff, Archive, Eraser, Trash2, LogOut, Mic } from 'lucide-react';
 import { useChatActions } from '../../context/ChatContext';
 import { useCall } from '../../context/CallContext';
 import { useUI } from '../../context/UIContext';
@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import { groupApi } from '../../services/api';
 import { Avatar, IconButton, Menu } from '../common/ui';
+import { IconMenu, IconPhone, IconSearch, IconVideo } from '../common/icons';
 import { lastSeenText } from '../../utils/format';
 
 export default function ChatHeader({ conversation: c, typing, onSearch }) {
@@ -71,16 +72,16 @@ export default function ChatHeader({ conversation: c, typing, onSearch }) {
       </button>
       {c.type === 'private' && (
         <>
-          <IconButton icon={Video} label="Video call" disabled={inCall} onClick={() => startCall(c, 'video')} />
-          <IconButton icon={Phone} label="Voice call" disabled={inCall} onClick={() => startCall(c, 'voice')} />
+          <IconButton icon={IconVideo} label="Video call" disabled={inCall} onClick={() => startCall(c, 'video')} />
+          <IconButton icon={IconPhone} label="Voice call" disabled={inCall} onClick={() => startCall(c, 'voice')} />
         </>
       )}
-      <IconButton icon={Search} label="Search in chat" onClick={onSearch} className="hidden sm:grid" />
+      <IconButton icon={IconSearch} label="Search in chat" onClick={onSearch} className="hidden sm:grid" />
       <Menu
-        trigger={<IconButton icon={MoreVertical} label="More options" />}
+        trigger={<IconButton icon={IconMenu} label="More options" />}
         items={[
           { label: c.type === 'group' ? 'Group info' : 'Contact info', icon: Info, onClick: () => chat.setInfoOpen(true) },
-          { label: 'Search', icon: Search, onClick: onSearch },
+          { label: 'Search', icon: IconSearch, onClick: onSearch },
           c.muted ? { label: 'Unmute notifications', icon: Bell, onClick: () => action('unmute') } : { label: 'Mute notifications', icon: BellOff, onClick: () => action('mute') },
           c.pinned ? { label: 'Unpin chat', icon: PinOff, onClick: () => action('unpin') } : { label: 'Pin chat', icon: Pin, onClick: () => action('pin') },
           { label: c.archived ? 'Unarchive chat' : 'Archive chat', icon: Archive, onClick: () => action(c.archived ? 'unarchive' : 'archive') },

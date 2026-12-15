@@ -250,38 +250,47 @@ export default function Composer({ conversation, replyTo, onCancelReply, editing
           </>
         ) : (
           <>
-            <IconButton icon={emojiOpen ? X : Smile} label="Emoji" onClick={() => setEmojiOpen((o) => !o)} className="mb-0.5" />
-            {!editing && (
-              <Menu
-                align="left"
-                trigger={<IconButton icon={Paperclip} label="Attach" className="mb-0.5" />}
-                items={[
-                  { label: 'Photos & videos', icon: ImageIcon, onClick: () => fileInputs.media.current.click() },
-                  { label: 'Document', icon: FileText, onClick: () => fileInputs.document.current.click() },
-                  { label: 'Audio', icon: Headphones, onClick: () => fileInputs.audio.current.click() },
-                  isMobile && { label: 'Camera', icon: Camera, onClick: () => fileInputs.camera.current.click() },
-                ]}
+            <div className="flex min-h-[48px] flex-1 items-center gap-1 rounded-lg bg-input pr-1 pl-1.5">
+              <IconButton
+                icon={emojiOpen ? X : Smile}
+                label="Emoji"
+                onClick={() => setEmojiOpen((o) => !o)}
+                size={22}
+                className="shrink-0"
               />
-            )}
-            <textarea
-              ref={inputRef}
-              value={text}
-              onChange={onChange}
-              onKeyDown={onKeyDown}
-              onPaste={onPaste}
-              onBlur={stopTyping}
-              rows={1}
-              maxLength={5000}
-              placeholder={editing ? 'Edit message' : 'Type a message'}
-              className="mb-0.5 max-h-[140px] min-h-[44px] flex-1 resize-none rounded-3xl bg-input px-4 py-[11px] text-[15px] leading-[22px] outline-none placeholder:text-ink-2 md:rounded-lg"
-            />
+              {!editing && (
+                <Menu
+                  align="left"
+                  className="shrink-0"
+                  trigger={<IconButton icon={Paperclip} label="Attach" size={22} />}
+                  items={[
+                    { label: 'Photos & videos', icon: ImageIcon, onClick: () => fileInputs.media.current.click() },
+                    { label: 'Document', icon: FileText, onClick: () => fileInputs.document.current.click() },
+                    { label: 'Audio', icon: Headphones, onClick: () => fileInputs.audio.current.click() },
+                    isMobile && { label: 'Camera', icon: Camera, onClick: () => fileInputs.camera.current.click() },
+                  ]}
+                />
+              )}
+              <textarea
+                ref={inputRef}
+                value={text}
+                onChange={onChange}
+                onKeyDown={onKeyDown}
+                onPaste={onPaste}
+                onBlur={stopTyping}
+                rows={1}
+                maxLength={5000}
+                placeholder={editing ? 'Edit message' : 'Type a message'}
+                className="max-h-[140px] min-h-[48px] flex-1 resize-none bg-transparent py-[14px] text-[15px] leading-[20px] outline-none placeholder:text-ink-2"
+              />
+            </div>
             {text.trim() || editing ? (
-              <button onClick={submit} aria-label={editing ? 'Save edit' : 'Send'} className="mb-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-white active:scale-95">
-                <Send size={20} />
+              <button onClick={submit} aria-label={editing ? 'Save edit' : 'Send'} className="grid h-[48px] w-[48px] shrink-0 place-items-center rounded-full bg-brand text-white active:scale-95">
+                <Send size={22} className="-translate-x-px translate-y-px" />
               </button>
             ) : (
-              <button onClick={startRecording} aria-label="Record voice message" title="Record voice message" className="mb-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-white active:scale-95">
-                <Mic size={21} />
+              <button onClick={startRecording} aria-label="Record voice message" title="Record voice message" className="grid h-[48px] w-[48px] shrink-0 place-items-center rounded-full text-icon hover:bg-black/5 active:scale-95 dark:hover:bg-white/10">
+                <Mic size={24} />
               </button>
             )}
           </>

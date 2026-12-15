@@ -129,7 +129,7 @@ export default function MessageList({ conversation, page, meId, onAction }) {
             <Fragment key={m.clientId || m.id}>
               {newDay && (
                 <div className="sticky top-1 z-[5] my-3 flex justify-center">
-                  <span className="rounded-lg bg-panel px-3 py-1.5 text-[12.5px] text-ink-2 shadow-sm">{dayLabel(m.createdAt)}</span>
+                  <span className="rounded-lg bg-panel px-3 py-1.5 text-[12.5px] font-medium text-ink-2 uppercase shadow-sm">{dayLabel(m.createdAt)}</span>
                 </div>
               )}
               <MessageBubble message={m} conversation={conversation} mine={m.senderId === meId} first={first} meId={meId} highlight={highlight === m.id} onAction={onAction} />
