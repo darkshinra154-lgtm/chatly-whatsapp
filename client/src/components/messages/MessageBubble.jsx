@@ -106,7 +106,7 @@ function MessageBubble({ message: m, conversation, mine, first, meId, highlight,
       {m.starred && <Star size={11} fill="currentColor" />}
       {m.editedAt && !m.deleted && <span>Edited</span>}
       {formatTime(m.createdAt)}
-      {mine && !m.deleted && <Ticks status={m.status} />}
+      {mine && !m.deleted && conversation.type !== 'channel' && <Ticks status={m.status} />}
     </span>
   );
 

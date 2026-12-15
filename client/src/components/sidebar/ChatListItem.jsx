@@ -7,7 +7,7 @@ import { listTime, messagePreview } from '../../utils/format';
 function ChatListItem({ conv, active, meId, typing, onOpen, onAction }) {
   const last = conv.lastMessage;
   const other = conv.type === 'private' ? conv.participants.find((p) => p.id === conv.otherUserId) : null;
-  const typers = Object.values(typing || {});
+  const typers = conv.type === 'channel' ? [] : Object.values(typing || {});
   let preview;
   if (typers.length) {
     const t = typers[0];
@@ -23,7 +23,7 @@ function ChatListItem({ conv, active, meId, typing, onOpen, onAction }) {
     const who = conv.type === 'group' && !mine && last.type !== 'system' && last.type !== 'call' ? `${(last.senderName || conv.participants.find((p) => p.id === last.senderId)?.name || '').split(' ')[0]}: ` : '';
     preview = (
       <span className="flex min-w-0 items-center gap-1">
-        {mine && !last.deleted && !['system', 'call'].includes(last.type) && <Ticks status={last.status} />}
+        {mine && !last.deleted && !['system', 'call'].includes(last.type) && conv.type !== 'channel' && <Ticks status={last.status} />}
         <span className="truncate">
           {who}
           {messagePreview(last, meId)}

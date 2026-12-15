@@ -83,6 +83,15 @@ export const groupApi = {
   leave: (id) => data(http.post(`/groups/${id}/leave`)),
 };
 
+export const channelsApi = {
+  create: (fields, image) => data(image ? http.post('/channels', toForm(fields, image, 'image')) : http.post('/channels', fields)),
+  discover: () => data(http.get('/channels/discover')),
+  follow: (id) => data(http.post(`/channels/${id}/follow`)),
+  unfollow: (id) => data(http.delete(`/channels/${id}/follow`)),
+  update: (id, fields, image) => data(image ? http.put(`/channels/${id}`, toForm(fields, image, 'image')) : http.put(`/channels/${id}`, fields)),
+  remove: (id) => data(http.delete(`/channels/${id}`)),
+};
+
 export const statusApi = {
   feed: () => data(http.get('/status')),
   create: (fields, file, onProgress) =>

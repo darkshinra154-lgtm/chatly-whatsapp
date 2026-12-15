@@ -10,6 +10,7 @@ const users = require('../controllers/users.controller');
 const conversations = require('../controllers/conversations.controller');
 const messages = require('../controllers/messages.controller');
 const groups = require('../controllers/groups.controller');
+const channels = require('../controllers/channels.controller');
 const status = require('../controllers/status.controller');
 const misc = require('../controllers/misc.controller');
 
@@ -75,6 +76,14 @@ router.delete('/groups/:id/members/:userId', validate({ params: s.memberParams }
 router.post('/groups/:id/admins/:userId', validate({ params: s.memberParams }), groups.promote);
 router.delete('/groups/:id/admins/:userId', validate({ params: s.memberParams }), groups.demote);
 router.post('/groups/:id/leave', validate({ params: s.idParam }), groups.leave);
+
+// ---------- Channels ----------
+router.post('/channels', uploadLimiter, upload.single('image'), validate({ body: s.channelCreate }), channels.create);
+router.get('/channels/discover', channels.discover);
+router.put('/channels/:id', upload.single('image'), validate({ params: s.idParam, body: s.channelUpdate }), channels.update);
+router.delete('/channels/:id', validate({ params: s.idParam }), channels.remove);
+router.post('/channels/:id/follow', validate({ params: s.idParam }), channels.follow);
+router.delete('/channels/:id/follow', validate({ params: s.idParam }), channels.unfollow);
 
 // ---------- Status ----------
 router.post('/status', uploadLimiter, upload.single('media'), validate({ body: s.createStatus }), status.create);

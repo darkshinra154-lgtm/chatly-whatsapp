@@ -109,6 +109,14 @@ const schemas = {
     description: z.string().trim().max(500).default(''),
     participantIds: idList.refine((a) => a.length >= 1, 'Add at least one member'),
   }),
+  channelCreate: z.object({
+    name: z.string().trim().min(1, 'Channel name is required').max(60),
+    description: z.string().trim().max(500).default(''),
+  }),
+  channelUpdate: z.object({
+    name: z.string().trim().min(1).max(60).optional(),
+    description: z.string().trim().max(500).optional(),
+  }),
   updateGroup: z.object({
     name: z.string().trim().min(1).max(60).optional(),
     description: z.string().trim().max(500).optional(),

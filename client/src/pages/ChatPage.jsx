@@ -6,13 +6,14 @@ import { useSocketEvent, useSocket } from '../context/SocketContext';
 import { useIsMobile } from '../hooks';
 import { Avatar, Spinner } from '../components/common/ui';
 import { Logo } from '../components/common/Logo';
-import { IconBell, IconCalls, IconChats, IconSettings, IconStar, IconStatus } from '../components/common/icons';
+import { IconBell, IconCalls, IconChannel, IconChats, IconSettings, IconStar, IconStatus } from '../components/common/icons';
 import ChatsSection from '../components/sidebar/ChatsSection';
 import ChatWindow from '../components/chat/ChatWindow';
 import CallScreen from '../components/calls/CallScreen';
 
 const NewChatSection = lazy(() => import('../components/sidebar/NewChatSection'));
 const NewGroupSection = lazy(() => import('../components/groups/NewGroupSection'));
+const ChannelsSection = lazy(() => import('../components/channels/ChannelsSection'));
 const StatusSection = lazy(() => import('../components/status/StatusSection'));
 const CallsSection = lazy(() => import('../components/calls/CallsSection'));
 const StarredSection = lazy(() => import('../components/sidebar/StarredSection'));
@@ -23,6 +24,7 @@ const ContactInfo = lazy(() => import('../components/chat/ContactInfo'));
 const NAV = [
   { id: 'chats', label: 'Chats', icon: IconChats },
   { id: 'status', label: 'Status', icon: IconStatus },
+  { id: 'channels', label: 'Channels', icon: IconChannel },
   { id: 'calls', label: 'Calls', icon: IconCalls },
 ];
 
@@ -99,6 +101,7 @@ export default function ChatPage() {
       case 'newChat': return <NewChatSection onBack={() => go('chats')} onNewGroup={() => go('newGroup')} />;
       case 'newGroup': return <NewGroupSection onBack={() => go('chats')} onDone={() => go('chats')} />;
       case 'archived': return <ChatsSection archived onNavigate={go} />;
+      case 'channels': return <ChannelsSection />;
       case 'status': return <StatusSection />;
       case 'calls': return <CallsSection onNavigate={go} />;
       case 'starred': return <StarredSection onBack={() => go('chats')} />;
@@ -163,7 +166,7 @@ export default function ChatPage() {
         </main>
 
         {/* Contact / group info drawer */}
-        {activeId && infoOpen && conversations[activeId] && (
+        {activeId && infoOpen && conversations[activeId] && conversations[activeId].type !== 'channel' && (
           <Suspense fallback={null}>
             <ContactInfo conversation={conversations[activeId]} />
           </Suspense>

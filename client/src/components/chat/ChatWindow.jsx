@@ -29,7 +29,7 @@ export default function ChatWindow({ conversation }) {
   const page = messages[conversation.id];
   const isMember = conversation.participants.some((p) => p.id === user.id);
   const isAdmin = conversation.admins?.includes(user.id);
-  const readOnly = conversation.type === 'group' && conversation.settings?.onlyAdminsCanSend && !isAdmin;
+  const readOnly = (conversation.type === 'group' && conversation.settings?.onlyAdminsCanSend && !isAdmin) || (conversation.type === 'channel' && !isAdmin);
   const other = conversation.type === 'private' ? conversation.participants.find((p) => p.id !== user.id) : null;
   const blocked = Boolean(other && user.blockedIds?.includes(other.id));
 
@@ -122,7 +122,7 @@ export default function ChatWindow({ conversation }) {
         </div>
       ) : readOnly ? (
         <div className="flex items-center justify-center gap-2 bg-panel-2 px-6 py-4 text-center text-sm text-ink-2">
-          <ShieldAlert size={16} /> Only admins can send messages
+          <ShieldAlert size={16} /> {conversation.type === 'channel' ? 'Only the channel owner can post' : 'Only admins can send messages'}
         </div>
       ) : (
         <Composer key={conversation.id} conversation={conversation} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} editing={editing} onCancelEdit={() => setEditing(null)} />

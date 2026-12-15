@@ -167,6 +167,7 @@ function serializeConversation(conv, viewerId, { contactIds, unreadCount = 0 } =
     out.name = conv.name;
     out.avatar = mediaOut(conv.image);
   }
+  if (conv.type === 'channel') out.followersCount = (conv.participants || []).length;
   return out;
 }
 

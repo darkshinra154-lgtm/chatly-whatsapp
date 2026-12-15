@@ -91,7 +91,7 @@ Legend: ✅ done · 🟡 partial / different · ❌ missing
 
 | WhatsApp feature | Chatly |
 |---|---|
-| Channels (one-way broadcast, unlimited followers, reactions, directory) | ❌ |
+| Channels (one-way broadcast, reactions, directory) | ✅ (unlimited followers, reactions, discover list) |
 | Communities (group of groups + announcement group) | ❌ |
 | Broadcast lists | ❌ |
 
