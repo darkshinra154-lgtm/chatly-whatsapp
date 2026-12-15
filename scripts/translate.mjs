@@ -76,7 +76,7 @@ async function translate(text, target) {
           throw new Error(`both services failed for "${text.slice(0, 40)}": ${err.message} / ${err2.message}`);
         }
       }
-      await sleep(400 * attempt * attempt);
+      await sleep(1500 * attempt * attempt);
     }
   }
 }
@@ -93,7 +93,7 @@ async function translateLanguage(code) {
   }
 
   let ok = 0;
-  const CONCURRENCY = 6;
+  const CONCURRENCY = 3;
   let index = 0;
   async function worker() {
     while (index < missing.length) {
@@ -103,10 +103,10 @@ async function translateLanguage(code) {
         dict[key] = await translate(text, code);
         ok++;
         if (ok % 25 === 0) console.log(`   … ${ok}/${missing.length}`);
-        await sleep(60); // احترام حدود الخدمة المجانية
+        await sleep(400); // احترام حدود الخدمة المجانية
       } catch (err) {
         console.warn(`   ⚠ ${key}: ${err.message}`);
-        dict[key] = dict[key] || text; // fallback إلى النص العربي بدل المفتاح الخام
+        // لا نكتب شيئاً عند الفشل — يعاد المحاولة تلقائياً في التشغيل التالي
       }
     }
   }
