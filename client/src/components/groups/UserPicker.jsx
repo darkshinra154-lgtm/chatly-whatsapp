@@ -3,6 +3,7 @@ import { Check, X } from 'lucide-react';
 import { userApi } from '../../services/api';
 import { useDebounce } from '../../hooks';
 import { Avatar, SearchInput, Skeleton } from '../common/ui';
+import { t } from '../../i18n';
 
 /** Multi-select list of registered users (used for new groups and adding members). */
 export default function UserPicker({ selected, onChange, exclude = [] }) {
@@ -33,19 +34,19 @@ export default function UserPicker({ selected, onChange, exclude = [] }) {
             <span key={id} className="flex items-center gap-1.5 rounded-full bg-panel-2 py-1 pr-1 pl-1">
               <Avatar user={known[id]} size={24} />
               <span className="text-sm">{known[id]?.name?.split(' ')[0]}</span>
-              <button onClick={() => toggle(id)} aria-label="Remove" className="grid h-5 w-5 place-items-center rounded-full text-ink-2 hover:bg-hover">
+              <button onClick={() => toggle(id)} aria-label={t("common.remove")} className="grid h-5 w-5 place-items-center rounded-full text-ink-2 hover:bg-hover">
                 <X size={14} />
               </button>
             </span>
           ))}
         </div>
       )}
-      <SearchInput value={q} onChange={setQ} placeholder="Search name or username" />
+      <SearchInput value={q} onChange={setQ} placeholder={t("newchat.searchUsers")} />
       <div className="min-h-0 flex-1 overflow-y-auto">
         {users === null ? (
           <Skeleton rows={5} />
         ) : users.length === 0 ? (
-          <p className="p-6 text-center text-sm text-ink-2">No contacts found</p>
+          <p className="p-6 text-center text-sm text-ink-2">{t('newchat.noContacts')}</p>
         ) : (
           users.map((u) => {
             const on = selected.includes(u.id);

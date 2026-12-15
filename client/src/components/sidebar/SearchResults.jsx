@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useUI } from '../../context/UIContext';
 import { Avatar, EmptyState, Skeleton } from '../common/ui';
 import { listTime, messagePreview } from '../../utils/format';
+import { t } from '../../i18n';
 
 function Highlight({ text = '', query }) {
   if (!query) return text;
@@ -27,7 +28,7 @@ export default function SearchResults({ results, loading, query, onDone }) {
   if (loading && !results) return <Skeleton rows={5} />;
   if (results?.error) return <p className="p-6 text-center text-sm text-danger">{results.error}</p>;
   const { chats = [], groups = [], users = [], messages = [] } = results || {};
-  if (!chats.length && !groups.length && !users.length && !messages.length) return <EmptyState icon={SearchX} title="No results" text={`Nothing found for "${query}"`} />;
+  if (!chats.length && !groups.length && !users.length && !messages.length) return <EmptyState icon={SearchX} title={t('search.noResults')} text={`Nothing found for "${query}"`} />;
 
   const open = (id) => {
     chat.openChat(id);
@@ -55,19 +56,19 @@ export default function SearchResults({ results, loading, query, onDone }) {
 
   return (
     <div className="pb-4">
-      {chats.length > 0 && <Title>Chats</Title>}
+      {chats.length > 0 && <Title>{t('search.chats')}</Title>}
       {chats.map((c) => (
         <Row key={c.id} onClick={() => open(c.id)} avatar={<Avatar user={c.participants.find((p) => p.id === c.otherUserId)} size={44} />} title={<Highlight text={c.name} query={query} />} subtitle={c.lastMessage ? messagePreview(c.lastMessage, user.id) : ''} />
       ))}
-      {groups.length > 0 && <Title>Groups</Title>}
+      {groups.length > 0 && <Title>{t('search.groups')}</Title>}
       {groups.map((g) => (
-        <Row key={g.id} onClick={() => open(g.id)} avatar={<Avatar name={g.name} src={g.avatar?.thumbnailUrl} group={!g.avatar} size={44} />} title={<Highlight text={g.name} query={query} />} subtitle={`${g.participants.length} members`} />
+        <Row key={g.id} onClick={() => open(g.id)} avatar={<Avatar name={g.name} src={g.avatar?.thumbnailUrl} group={!g.avatar} size={44} />} title={<Highlight text={g.name} query={query} />} subtitle={t('group.membersCount', { n: g.participants.length })} />
       ))}
-      {users.length > 0 && <Title>People</Title>}
+      {users.length > 0 && <Title>{t('search.people')}</Title>}
       {users.map((u) => (
         <Row key={u.id} onClick={() => startWith(u)} avatar={<Avatar user={u} size={44} />} title={<Highlight text={u.name} query={query} />} subtitle={`@${u.username}${u.about ? ` · ${u.about}` : ''}`} />
       ))}
-      {messages.length > 0 && <Title>Messages</Title>}
+      {messages.length > 0 && <Title>{t('search.messages')}</Title>}
       {messages.map((m) => (
         <Row
           key={m.id}
@@ -76,7 +77,7 @@ export default function SearchResults({ results, loading, query, onDone }) {
             onDone?.();
           }}
           avatar={null}
-          title={<span className="text-[13px] text-ink-2">{m.conversationName}{m.conversationType === 'group' && m.senderName ? ` · ${m.senderId === user.id ? 'You' : m.senderName}` : ''}</span>}
+          title={<span className="text-[13px] text-ink-2">{m.conversationName}{m.conversationType === 'group' && m.senderName ? ` · ${m.senderId === user.id ? t('common.you') : m.senderName}` : ''}</span>}
           subtitle={<span className="text-[14.5px] text-ink"><Highlight text={m.text} query={query} /></span>}
           right={listTime(m.createdAt)}
         />

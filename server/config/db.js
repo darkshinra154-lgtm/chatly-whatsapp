@@ -1,18 +1,14 @@
-const mongoose = require('mongoose');
+const jsondb = require('../services/jsondb');
 const env = require('./env');
+const path = require('path');
 
-// Only fields defined in schemas can be used in queries.
-// NoSQL-injection protection is done by the sanitize middleware + zod validation (all inputs are cast to plain strings/numbers).
-mongoose.set('strictQuery', true);
-
-async function connectDB(uri = env.MONGODB_URI) {
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
-  if (!env.isTest) console.log(`✅ MongoDB connected: ${mongoose.connection.host}/${mongoose.connection.name}`);
-  return mongoose.connection;
+async function connectDB(dir) {
+  await jsondb.connectDB(dir || process.env.DATA_DIR || path.join(__dirname, '..', 'data'));
+  if (!env.isTest) console.log(`✅ JSON database ready at ${process.env.DATA_DIR || path.join(__dirname, '..', 'data')}`);
 }
 
 async function disconnectDB() {
-  await mongoose.disconnect();
+  await jsondb.disconnectDB();
 }
 
 module.exports = { connectDB, disconnectDB };

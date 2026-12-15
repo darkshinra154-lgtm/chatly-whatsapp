@@ -16,7 +16,7 @@ async function notify(recipientId, data, { aggregate = false } = {}) {
     );
   }
   if (!n) n = await Notification.create({ recipient: recipientId, ...data });
-  await n.populate([{ path: 'sender', select: 'name' }, { path: 'conversation', select: 'name type' }]);
+  n = await n.populate([{ path: 'sender', select: 'name' }, { path: 'conversation', select: 'name type' }]);
   const out = serializeNotification(n);
   realtime.toUser(recipientId, 'notification:new', out);
   return out;

@@ -1,6 +1,8 @@
+import { t, currentLocale } from '../i18n';
+
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-export const formatTime = (date) => new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+export const formatTime = (date) => new Date(date).toLocaleTimeString([currentLocale()], { hour: '2-digit', minute: '2-digit' });
 
 /** "Today", "Yesterday", weekday, or date – used for separators and chat list */
 export function dayLabel(date) {
@@ -8,10 +10,10 @@ export function dayLabel(date) {
   const now = new Date();
   const yesterday = new Date();
   yesterday.setDate(now.getDate() - 1);
-  if (sameDay(d, now)) return 'Today';
-  if (sameDay(d, yesterday)) return 'Yesterday';
-  if (now - d < 6 * 864e5) return d.toLocaleDateString([], { weekday: 'long' });
-  return d.toLocaleDateString([], { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+  if (sameDay(d, now)) return t('time.today');
+  if (sameDay(d, yesterday)) return t('time.yesterday');
+  if (now - d < 6 * 864e5) return d.toLocaleDateString([currentLocale()], { weekday: 'long' });
+  return d.toLocaleDateString([currentLocale()], { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
 }
 
 export function listTime(date) {
@@ -24,19 +26,17 @@ export const isSameDay = (a, b) => sameDay(new Date(a), new Date(b));
 
 export function lastSeenText(user) {
   if (!user) return '';
-  if (user.isOnline) return 'online';
+  if (user.isOnline) return t('time.online');
   if (!user.lastSeen) return '';
-  const label = dayLabel(user.lastSeen);
-  const day = label === 'Today' ? 'today' : label === 'Yesterday' ? 'yesterday' : label;
-  return `last seen ${day} at ${formatTime(user.lastSeen)}`;
+  return t('time.lastSeen', { day: dayLabel(user.lastSeen), time: formatTime(user.lastSeen) });
 }
 
 export function relativeTime(date) {
   const diff = (Date.now() - new Date(date)) / 1000;
-  if (diff < 60) return 'just now';
-  if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
-  if (sameDay(new Date(date), new Date())) return `today at ${formatTime(date)}`;
-  return `${dayLabel(date)} at ${formatTime(date)}`;
+  if (diff < 60) return t('time.justNow');
+  if (diff < 3600) return t('time.minAgo', { n: Math.floor(diff / 60) });
+  if (sameDay(new Date(date), new Date())) return `${t('time.today')} · ${formatTime(date)}`;
+  return `${dayLabel(date)} · ${formatTime(date)}`;
 }
 
 export function formatDuration(seconds = 0) {
@@ -74,25 +74,25 @@ export function colorFor(seed = '') {
 
 export function messagePreview(m, meId) {
   if (!m) return '';
-  if (m.deleted) return m.senderId === meId ? 'You deleted this message' : 'This message was deleted';
+  if (m.deleted) return m.senderId === meId ? t('msg.youDeleted') : t('msg.deleted');
   switch (m.type) {
-    case 'image': return `📷 ${m.text || 'Photo'}`;
-    case 'video': return `🎥 ${m.text || 'Video'}`;
-    case 'audio': return '🎵 Audio';
-    case 'voice': return `🎤 Voice message${m.media?.duration ? ` (${formatDuration(m.media.duration)})` : ''}`;
-    case 'document': return `📄 ${m.media?.fileName || 'Document'}`;
+    case 'image': return `📷 ${m.text || t('msg.photo')}`;
+    case 'video': return `🎥 ${m.text || t('msg.video')}`;
+    case 'audio': return `🎵 ${t('msg.audio')}`;
+    case 'voice': return `🎤 ${t('msg.voice')}${m.media?.duration ? ` (${formatDuration(m.media.duration)})` : ''}`;
+    case 'document': return `📄 ${m.media?.fileName || t('msg.document')}`;
     case 'call': return callLabel(m.call, m.senderId === meId);
     default: return m.text;
   }
 }
 
 export function callLabel(call, outgoing) {
-  if (!call) return 'Call';
-  const kind = call.callType === 'video' ? 'video' : 'voice';
-  if (call.status === 'completed') return `${outgoing ? 'Outgoing' : 'Incoming'} ${kind} call · ${formatDuration(call.duration)}`;
-  if (call.status === 'rejected') return outgoing ? `${kind[0].toUpperCase() + kind.slice(1)} call declined` : `Declined ${kind} call`;
-  if (call.status === 'busy') return outgoing ? 'Busy – call not connected' : `Missed ${kind} call`;
-  return outgoing ? `${kind[0].toUpperCase() + kind.slice(1)} call · No answer` : `Missed ${kind} call`;
+  if (!call) return t('call.default');
+  const kind = call.callType === 'video' ? t('call.video') : t('call.voice');
+  if (call.status === 'completed') return `${outgoing ? t('call.outgoing') : t('call.incoming')} · ${kind} · ${formatDuration(call.duration)}`;
+  if (call.status === 'rejected') return outgoing ? t('call.declinedYou', { kind }) : t('call.declinedThem', { kind });
+  if (call.status === 'busy') return outgoing ? t('call.busyYou') : t('call.missedThem', { kind });
+  return outgoing ? `${t('call.outgoing')} · ${kind} · ${t('call.noAnswer')}` : t('call.missedThem', { kind });
 }
 
 /** Splits text into strings and link objects (no HTML injection – rendered by React). */

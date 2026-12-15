@@ -7,3 +7,7 @@ server/uploads/*
 coverage/
 *.log
 .DS_Store
+
+# JSON file database (runtime data)
+server/data/*
+!server/data/.gitkeep

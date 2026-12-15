@@ -1,26 +1,19 @@
-const { Schema, model, Types } = require('mongoose');
+const { model } = require('../services/jsondb');
 
-const callSchema = new Schema(
-  {
-    caller: { type: Types.ObjectId, ref: 'User', required: true },
-    receiver: { type: Types.ObjectId, ref: 'User', required: true },
-    conversation: { type: Types.ObjectId, ref: 'Conversation', required: true },
-    type: { type: String, enum: ['voice', 'video'], required: true },
-    status: {
-      type: String,
-      enum: ['ringing', 'ongoing', 'completed', 'missed', 'rejected', 'cancelled', 'busy', 'failed'],
-      default: 'ringing',
-    },
-    startedAt: { type: Date, default: Date.now },
-    answeredAt: Date,
-    endedAt: Date,
-    duration: { type: Number, default: 0 }, // seconds
-    endedReason: String,
-  },
-  { timestamps: true }
-);
+const now = () => new Date().toISOString();
 
-callSchema.index({ caller: 1, startedAt: -1 });
-callSchema.index({ receiver: 1, startedAt: -1 });
-
-module.exports = model('Call', callSchema);
+module.exports = model('Call', 'calls', {
+  refs: { caller: 'users', receiver: 'users', conversation: 'conversations' },
+  defaults: () => ({
+    caller: undefined,
+    receiver: undefined,
+    conversation: undefined,
+    type: 'voice',
+    status: 'ringing',
+    startedAt: now(),
+    answeredAt: undefined,
+    endedAt: undefined,
+    duration: 0,
+    endedReason: undefined,
+  }),
+});

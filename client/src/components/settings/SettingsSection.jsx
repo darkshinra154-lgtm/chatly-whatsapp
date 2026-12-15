@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { User, Lock, Bell, Palette, KeyRound, LogOut, ChevronRight, Camera, Trash2, Shield, Info, Monitor, Sun, Moon, Check } from 'lucide-react';
+import { User, Lock, Bell, Palette, KeyRound, LogOut, ChevronRight, Camera, Trash2, Shield, Info, Monitor, Sun, Moon, Check, Languages } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useUI } from '../../context/UIContext';
@@ -8,6 +8,7 @@ import { useNotifications } from '../../context/NotificationContext';
 import { authApi, userApi } from '../../services/api';
 import { Avatar, Button, Field, SectionHeader, Toggle, inputCls } from '../common/ui';
 import { WALLPAPERS } from '../../config';
+import { useLanguage, availableLanguages, languageNativeName, currentLocale, t } from '../../i18n';
 
 function Row({ icon: Icon, title, subtitle, onClick, danger }) {
   return (
@@ -44,53 +45,53 @@ function ProfileSettings() {
   const { register, handleSubmit, formState } = useForm({
     defaultValues: { name: user.name, about: user.about, username: user.username, email: user.email, phone: user.phone },
   });
-  const onSubmit = (values) => save(() => userApi.update(values), 'Profile saved');
+  const onSubmit = (values) => save(() => userApi.update(values), t('profile.saved'));
 
   return (
     <div className="space-y-6 p-6">
       <div className="flex flex-col items-center gap-3">
-        <label className="relative cursor-pointer" title="Change profile photo">
+        <label className="relative cursor-pointer" title={t("profile.changePhoto")}>
           <Avatar user={user} src={user.avatar?.url} size={170} />
           <span className="absolute right-3 bottom-3 grid h-11 w-11 place-items-center rounded-full bg-brand text-white shadow">
             <Camera size={20} />
           </span>
-          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={(e) => e.target.files?.[0] && save(() => userApi.updateAvatar(e.target.files[0]), 'Profile photo updated')} />
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={(e) => e.target.files?.[0] && save(() => userApi.updateAvatar(e.target.files[0]), t('profile.photoUpdated'))} />
         </label>
         {user.avatar && (
-          <button onClick={() => save(() => userApi.removeAvatar(), 'Photo removed')} className="flex items-center gap-1 text-sm text-danger">
-            <Trash2 size={14} /> Remove photo
+          <button onClick={() => save(() => userApi.removeAvatar(), t('profile.photoRemoved'))} className="flex items-center gap-1 text-sm text-danger">
+            <Trash2 size={14} /> {t('profile.removePhoto')}
           </button>
         )}
       </div>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <Field label="Name" error={formState.errors.name?.message}>
-          <input className={inputCls} maxLength={50} {...register('name', { required: 'Name is required' })} />
+        <Field label={t("profile.name")} error={formState.errors.name?.message}>
+          <input className={inputCls} maxLength={50} {...register('name', { required: t('profile.nameRequired') })} />
         </Field>
-        <Field label="About">
+        <Field label={t("profile.about")}>
           <input className={inputCls} maxLength={140} {...register('about')} />
         </Field>
-        <Field label="Username" error={formState.errors.username?.message}>
-          <input className={inputCls} {...register('username', { pattern: { value: /^[a-z0-9_.]{3,24}$/, message: '3–24 lowercase letters, numbers, _ or .' } })} />
+        <Field label={t("profile.username")} error={formState.errors.username?.message}>
+          <input className={inputCls} {...register('username', { pattern: { value: /^[a-z0-9_.]{3,24}$/, message: t('profile.usernamePattern') } })} />
         </Field>
-        <Field label="Email">
+        <Field label={t("profile.email")}>
           <input type="email" className={inputCls} {...register('email', { required: true })} />
         </Field>
-        <Field label="Phone">
+        <Field label={t("profile.phone")}>
           <input type="tel" className={inputCls} {...register('phone', { required: true })} />
         </Field>
-        <p className="text-xs text-ink-2">Member since {new Date(user.createdAt).toLocaleDateString()}</p>
+        <p className="text-xs text-ink-2">{t('profile.memberSince', { date: new Date(user.createdAt).toLocaleDateString(currentLocale()) })}</p>
         <Button type="submit" loading={formState.isSubmitting} className="w-full">
-          Save profile
+          {t('profile.saveProfile')}
         </Button>
       </form>
     </div>
   );
 }
 
-const VIS = [
-  { value: 'everyone', label: 'Everyone' },
-  { value: 'contacts', label: 'My contacts' },
-  { value: 'nobody', label: 'Nobody' },
+const VIS = () => [
+  { value: 'everyone', label: t('privacy.everyone') },
+  { value: 'contacts', label: t('privacy.myContacts') },
+  { value: 'nobody', label: t('privacy.nobody') },
 ];
 
 function Choice({ title, value, options, onChange }) {
@@ -124,18 +125,18 @@ function BlockedContacts() {
       const r = await userApi.unblock(u.id);
       setUser(r.user);
       setList((l) => l.filter((x) => x.id !== u.id));
-      ui.success(`${u.name} unblocked`);
+      ui.success(t('privacy.unblocked', { name: u.name }));
     } catch (err) {
       ui.error(err.message);
     }
   };
   return (
     <div className="border-b border-line px-6 py-4">
-      <div className="mb-2 text-[15px]">Blocked contacts</div>
+      <div className="mb-2 text-[15px]">{t("privacy.blockedContacts")}</div>
       {list === null ? (
-        <p className="text-sm text-ink-2">Loading…</p>
+        <p className="text-sm text-ink-2">{t("common.loading")}</p>
       ) : list.length === 0 ? (
-        <p className="text-sm text-ink-2">You haven't blocked anyone.</p>
+        <p className="text-sm text-ink-2">{t('privacy.noneBlocked')}</p>
       ) : (
         <div>
           {list.map((u) => (
@@ -143,7 +144,7 @@ function BlockedContacts() {
               <Avatar user={u} size={36} />
               <span className="min-w-0 flex-1 truncate text-sm">{u.name}</span>
               <Button variant="secondary" onClick={() => unblock(u)}>
-                Unblock
+                {t('chat.unblockBtn')}
               </Button>
             </div>
           ))}
@@ -160,21 +161,21 @@ function PrivacySettings() {
   const set = (patch) => save(() => userApi.privacy(patch));
   return (
     <div>
-      <p className="px-6 py-4 text-sm text-ink-2">"My contacts" are people you have a one-to-one chat with.</p>
-      <Choice title="Last seen" value={p.lastSeen} options={VIS} onChange={(v) => set({ lastSeen: v })} />
-      <Choice title="Online status" value={p.online} options={VIS} onChange={(v) => set({ online: v })} />
-      <Choice title="Profile photo" value={p.profilePhoto} options={VIS} onChange={(v) => set({ profilePhoto: v })} />
-      <Choice title="About" value={p.about} options={VIS} onChange={(v) => set({ about: v })} />
+      <p className="px-6 py-4 text-sm text-ink-2">{t('privacy.contactsNote')}</p>
+      <Choice title={t("privacy.lastSeen")} value={p.lastSeen} options={VIS()} onChange={(v) => set({ lastSeen: v })} />
+      <Choice title={t("privacy.onlineStatus")} value={p.online} options={VIS()} onChange={(v) => set({ online: v })} />
+      <Choice title={t("privacy.profilePhoto")} value={p.profilePhoto} options={VIS()} onChange={(v) => set({ profilePhoto: v })} />
+      <Choice title={t("privacy.about")} value={p.about} options={VIS()} onChange={(v) => set({ about: v })} />
       <Choice
-        title="Status (default audience)"
+        title={t("privacy.statusAudience")}
         value={p.status}
         options={[
-          { value: 'contacts', label: 'My contacts' },
-          { value: 'everyone', label: 'Everyone I chat with' },
+          { value: 'contacts', label: t('privacy.myContacts') },
+          { value: 'everyone', label: t('privacy.everyoneIChat') },
         ]}
         onChange={(v) => set({ status: v })}
       />
-      <Toggle label="Read receipts" description="If turned off, you won't send or receive read receipts (blue ticks) in one-to-one chats. Read receipts are always sent in groups." checked={p.readReceipts !== false} onChange={(v) => set({ readReceipts: v })} />
+      <Toggle label={t("privacy.readReceipts")} description={t("privacy.readReceiptsDesc")} checked={p.readReceipts !== false} onChange={(v) => set({ readReceipts: v })} />
       <BlockedContacts />
     </div>
   );
@@ -189,20 +190,20 @@ function NotificationSettings() {
   const perm = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
   return (
     <div>
-      <Toggle label="Message notifications" description="Show notifications for new private messages" checked={s.messages !== false} onChange={(v) => set({ messages: v })} />
-      <Toggle label="Group notifications" description="Show notifications for group messages" checked={s.groups !== false} onChange={(v) => set({ groups: v })} />
-      <Toggle label="Call notifications" description="Missed call notifications" checked={s.calls !== false} onChange={(v) => set({ calls: v })} />
-      <Toggle label="Sounds" description="Play a sound for incoming messages" checked={s.sound !== false} onChange={(v) => set({ sound: v })} />
-      <Toggle label="Show previews" description="Show message text inside notifications" checked={s.showPreview !== false} onChange={(v) => set({ showPreview: v })} />
-      <Toggle label="Desktop notifications" description="Show system notifications when Chatly is in the background" checked={s.browser !== false} onChange={(v) => set({ browser: v })} />
+      <Toggle label={t("notifSettings.messages")} description={t("notifSettings.messagesDesc")} checked={s.messages !== false} onChange={(v) => set({ messages: v })} />
+      <Toggle label={t("notifSettings.groups")} description={t("notifSettings.groupsDesc")} checked={s.groups !== false} onChange={(v) => set({ groups: v })} />
+      <Toggle label={t("notifSettings.calls")} description={t("notifSettings.callsDesc")} checked={s.calls !== false} onChange={(v) => set({ calls: v })} />
+      <Toggle label={t("notifSettings.sounds")} description={t("notifSettings.soundsDesc")} checked={s.sound !== false} onChange={(v) => set({ sound: v })} />
+      <Toggle label={t("notifSettings.preview")} description={t("notifSettings.previewDesc")} checked={s.showPreview !== false} onChange={(v) => set({ showPreview: v })} />
+      <Toggle label={t("notifSettings.browser")} description={t("notifSettings.browserDesc")} checked={s.browser !== false} onChange={(v) => set({ browser: v })} />
       <div className="px-6 py-4 text-sm text-ink-2">
-        Browser permission: <b>{perm}</b>
+        {t('notifSettings.permission')} <b>{perm}</b>
         {perm === 'default' && (
           <Button variant="secondary" className="ml-3" onClick={requestBrowserPermission}>
-            Allow
+            {t('notifSettings.allow')}
           </Button>
         )}
-        {perm === 'denied' && <p className="mt-1">Notifications are blocked. Enable them in your browser's site settings.</p>}
+        {perm === 'denied' && <p className="mt-1">{t('notifSettings.blocked')}</p>}
       </div>
     </div>
   );
@@ -213,12 +214,12 @@ function ChatSettings() {
   return (
     <div>
       <div className="px-6 py-4">
-        <div className="mb-3 text-[15px]">Theme</div>
+        <div className="mb-3 text-[15px]">{t("chatSettings.theme")}</div>
         <div className="grid grid-cols-3 gap-2">
           {[
-            { v: 'light', label: 'Light', icon: Sun },
-            { v: 'dark', label: 'Dark', icon: Moon },
-            { v: 'system', label: 'System', icon: Monitor },
+            { v: 'light', label: t('chatSettings.light'), icon: Sun },
+            { v: 'dark', label: t('chatSettings.dark'), icon: Moon },
+            { v: 'system', label: t('chatSettings.system'), icon: Monitor },
           ].map((t) => (
             <button key={t.v} onClick={() => setTheme(t.v)} className={`flex flex-col items-center gap-1.5 rounded-xl border py-3 text-sm ${theme === t.v ? 'border-brand bg-brand/10' : 'border-line hover:bg-hover'}`}>
               <t.icon size={20} /> {t.label}
@@ -227,7 +228,7 @@ function ChatSettings() {
         </div>
       </div>
       <div className="px-6 py-4">
-        <div className="mb-3 text-[15px]">Chat wallpaper</div>
+        <div className="mb-3 text-[15px]">{t("chatSettings.wallpaper")}</div>
         <div className="grid grid-cols-4 gap-2">
           {WALLPAPERS.map((w) => (
             <button key={w.id} onClick={() => savePreference({ wallpaper: w.id })} title={w.label} className={`wallpaper-${w.id} relative h-16 rounded-lg border-2 ${wallpaper === w.id ? 'border-brand' : 'border-line'}`}>
@@ -238,16 +239,16 @@ function ChatSettings() {
         </div>
       </div>
       <Choice
-        title="Font size"
+        title={t("chatSettings.fontSize")}
         value={fontSize}
         options={[
-          { value: 'small', label: 'Small' },
-          { value: 'medium', label: 'Medium' },
-          { value: 'large', label: 'Large' },
+          { value: 'small', label: t('chatSettings.small') },
+          { value: 'medium', label: t('chatSettings.medium') },
+          { value: 'large', label: t('chatSettings.large') },
         ]}
         onChange={(v) => savePreference({ fontSize: v })}
       />
-      <Toggle label="Enter is send" description="Enter key sends your message (Shift+Enter for a new line). On phones Enter always adds a new line." checked={enterToSend} onChange={(v) => savePreference({ enterToSend: v })} />
+      <Toggle label={t("chatSettings.enterToSend")} description={t("chatSettings.enterToSendDesc")} checked={enterToSend} onChange={(v) => savePreference({ enterToSend: v })} />
     </div>
   );
 }
@@ -260,7 +261,7 @@ function SecuritySettings() {
     try {
       await authApi.changePassword(values);
       reset();
-      ui.success('Password changed. Other devices were logged out.');
+      ui.success(t('security.passwordChanged'));
     } catch (err) {
       ui.error(err.message);
     }
@@ -268,33 +269,33 @@ function SecuritySettings() {
   return (
     <div className="space-y-8 p-6">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <h3 className="font-medium">Change password</h3>
-        <Field label="Current password">
+        <h3 className="font-medium">{t("security.changePassword")}</h3>
+        <Field label={t("security.currentPassword")}>
           <input type="password" autoComplete="current-password" className={inputCls} {...register('currentPassword', { required: true })} />
         </Field>
-        <Field label="New password" error={formState.errors.newPassword?.message}>
+        <Field label={t("security.newPassword")} error={formState.errors.newPassword?.message}>
           <input
             type="password"
             autoComplete="new-password"
             className={inputCls}
-            {...register('newPassword', { required: true, minLength: { value: 8, message: 'At least 8 characters' }, validate: (v) => (/[A-Za-z]/.test(v) && /\d/.test(v)) || 'Use letters and numbers' })}
+            {...register('newPassword', { required: true, minLength: { value: 8, message: t('security.minChars') }, validate: (v) => (/[A-Za-z]/.test(v) && /\d/.test(v)) || t('security.lettersNumbers') })}
           />
         </Field>
-        <Field label="Confirm new password" error={formState.errors.confirmPassword?.message}>
-          <input type="password" autoComplete="new-password" className={inputCls} {...register('confirmPassword', { validate: (v) => v === watch('newPassword') || 'Passwords do not match' })} />
+        <Field label={t("security.confirmNewPassword")} error={formState.errors.confirmPassword?.message}>
+          <input type="password" autoComplete="new-password" className={inputCls} {...register('confirmPassword', { validate: (v) => v === watch('newPassword') || t('security.passwordsDontMatch') })} />
         </Field>
         <Button type="submit" loading={formState.isSubmitting}>
-          Update password
+          {t('security.updatePassword')}
         </Button>
       </form>
       <div className="space-y-2 border-t border-line pt-6">
-        <h3 className="font-medium">Sessions</h3>
-        <p className="text-sm text-ink-2">Log out of Chatly on every phone, tablet and computer, including this one.</p>
+        <h3 className="font-medium">{t("security.sessions")}</h3>
+        <p className="text-sm text-ink-2">{t("security.sessionsDesc")}</p>
         <Button
           variant="danger"
-          onClick={async () => (await ui.confirm({ title: 'Log out from all devices?', confirmLabel: 'Log out everywhere', danger: true })) && logout(true)}
+          onClick={async () => (await ui.confirm({ title: t('settings.logoutAllTitle'), confirmLabel: t('settings.logoutAllConfirm'), danger: true })) && logout(true)}
         >
-          <LogOut size={16} /> Log out from all devices
+          <LogOut size={16} /> {t('settings.logoutAllConfirm')}
         </Button>
       </div>
     </div>
@@ -304,33 +305,52 @@ function SecuritySettings() {
 function About() {
   return (
     <div className="space-y-3 p-6 text-sm leading-relaxed text-ink-2">
-      <p>
-        <b className="text-ink">Chatly</b> is a WhatsApp-inspired messaging app built with React, Node.js, Express, MongoDB, Socket.IO and WebRTC as a semester project.
-      </p>
-      <p>Messages travel over HTTPS/WSS in production and are stored on the server. Calls are peer-to-peer (DTLS-SRTP encrypted by WebRTC). Chatly does not implement end-to-end encryption of messages.</p>
+      <p>{t('about.p1')}</p>
+      <p>{t('about.p2')}</p>
     </div>
   );
 }
 
-const PAGES = {
-  profile: { title: 'Profile', el: ProfileSettings },
-  privacy: { title: 'Privacy', el: PrivacySettings },
-  notifications: { title: 'Notifications', el: NotificationSettings },
-  chats: { title: 'Chats', el: ChatSettings },
-  security: { title: 'Account security', el: SecuritySettings },
-  about: { title: 'About', el: About },
-};
+function LanguageSettings() {
+  const { lang, setLang } = useLanguage();
+  const langs = availableLanguages();
+  return (
+    <div>
+      {langs.map((code) => (
+        <button
+          key={code}
+          onClick={() => setLang(code)}
+          className={`flex w-full items-center gap-3 px-6 py-3.5 text-left hover:bg-hover ${code === lang ? 'text-brand' : ''}`}
+        >
+          <span className="flex-1 text-[15px]">{languageNativeName(code)}</span>
+          <span className="text-[13px] text-ink-2">{code}</span>
+          {code === lang && <Check size={18} />}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const PAGES = () => ({
+  profile: { title: t('settings.profileTitle'), el: ProfileSettings },
+  privacy: { title: t('settings.privacyTitle'), el: PrivacySettings },
+  notifications: { title: t('settings.notificationsTitle'), el: NotificationSettings },
+  chats: { title: t('settings.chatsTitle'), el: ChatSettings },
+  language: { title: t('settings.languageTitle'), el: LanguageSettings },
+  security: { title: t('settings.securityTitle'), el: SecuritySettings },
+  about: { title: t('settings.aboutTitle'), el: About },
+});
 
 export default function SettingsSection({ initial, onBack }) {
   const [page, setPage] = useState(initial);
   const { user, logout } = useAuth();
   const ui = useUI();
 
-  if (page && PAGES[page]) {
-    const P = PAGES[page].el;
+  if (page && PAGES()[page]) {
+    const P = PAGES()[page].el;
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <SectionHeader title={PAGES[page].title} onBack={() => (initial === page ? onBack() : setPage(null))} />
+        <SectionHeader title={PAGES()[page].title} onBack={() => (initial === page ? onBack() : setPage(null))} />
         <div className="min-h-0 flex-1 overflow-y-auto">
           <P />
         </div>
@@ -340,7 +360,7 @@ export default function SettingsSection({ initial, onBack }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <SectionHeader title="Settings" />
+      <SectionHeader title={t("settings.title")} />
       <div className="min-h-0 flex-1 overflow-y-auto">
         <button onClick={() => setPage('profile')} className="flex w-full items-center gap-4 px-5 py-4 text-left hover:bg-hover">
           <Avatar user={user} size={64} />
@@ -350,21 +370,22 @@ export default function SettingsSection({ initial, onBack }) {
           </div>
         </button>
         <div className="mt-2">
-          <Row icon={User} title="Profile" subtitle="Name, photo, about, username" onClick={() => setPage('profile')} />
-          <Row icon={Lock} title="Privacy" subtitle="Last seen, profile photo, read receipts" onClick={() => setPage('privacy')} />
-          <Row icon={Bell} title="Notifications" subtitle="Messages, groups, calls, sounds" onClick={() => setPage('notifications')} />
-          <Row icon={Palette} title="Chats" subtitle="Theme, wallpaper, font size" onClick={() => setPage('chats')} />
-          <Row icon={KeyRound} title="Account security" subtitle="Change password, log out everywhere" onClick={() => setPage('security')} />
-          <Row icon={Info} title="About" subtitle="Chatly v1.0" onClick={() => setPage('about')} />
+          <Row icon={User} title={t('settings.profileTitle')} subtitle={t('settings.profileSubtitle')} onClick={() => setPage('profile')} />
+          <Row icon={Lock} title={t('settings.privacyTitle')} subtitle={t('settings.privacySubtitle')} onClick={() => setPage('privacy')} />
+          <Row icon={Bell} title={t('settings.notificationsTitle')} subtitle={t('settings.notificationsSubtitle')} onClick={() => setPage('notifications')} />
+          <Row icon={Palette} title={t('settings.chatsTitle')} subtitle={t('settings.chatsSubtitle')} onClick={() => setPage('chats')} />
+          <Row icon={Languages} title={t('settings.languageTitle')} subtitle={t('settings.languageSubtitle')} onClick={() => setPage('language')} />
+          <Row icon={KeyRound} title={t('settings.securityTitle')} subtitle={t('settings.securitySubtitle')} onClick={() => setPage('security')} />
+          <Row icon={Info} title={t('settings.aboutTitle')} subtitle={t('settings.aboutSubtitle')} onClick={() => setPage('about')} />
           <Row
             icon={LogOut}
-            title="Log out"
+            title={t('settings.logoutConfirm')}
             danger
-            onClick={async () => (await ui.confirm({ title: 'Log out?', confirmLabel: 'Log out', danger: true })) && logout()}
+            onClick={async () => (await ui.confirm({ title: t('settings.logoutTitle'), confirmLabel: t('settings.logoutConfirm'), danger: true })) && logout()}
           />
         </div>
         <p className="flex items-center justify-center gap-1.5 py-6 text-xs text-ink-2">
-          <Shield size={12} /> Signed in as {user.email}
+          <Shield size={12} /> {t('settings.signedInAs', { email: user.email })}
         </p>
       </div>
     </div>

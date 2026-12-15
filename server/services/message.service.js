@@ -1,4 +1,4 @@
-const { isValidObjectId, Types } = require('mongoose');
+const { isValidObjectId } = require('../services/jsondb');
 const { Conversation, Message, User } = require('../models');
 const { badRequest, forbidden, notFound } = require('../utils/AppError');
 const { verifyMediaToken } = require('../utils/tokens');
@@ -22,7 +22,7 @@ function visibleFilter(conv, userId) {
   return {
     conversation: conv._id,
     createdAt: visibleSince(conv, userId),
-    deletedFor: { $ne: new Types.ObjectId(String(userId)) },
+    deletedFor: { $ne: String(userId) },
   };
 }
 
@@ -40,7 +40,7 @@ async function listMessages(userId, conversationId, { before, limit = 40 } = {})
   const filter = visibleFilter(conv, userId);
   if (before) {
     if (!isValidObjectId(before)) throw badRequest('Invalid cursor');
-    filter._id = { $lt: new Types.ObjectId(String(before)) };
+    filter._id = { $lt: String(before) };
   }
   const docs = await Message.find(filter).sort({ _id: -1 }).limit(limit + 1).populate(MSG_POPULATE);
   const hasMore = docs.length > limit;
@@ -55,7 +55,7 @@ async function listMessages(userId, conversationId, { before, limit = 40 } = {})
 async function createAndBroadcast({ sender, conv, type, text = '', media, replyTo = null, forwarded = false, forwardedFrom = null, call, clientId }) {
   const now = new Date();
   const recipients = conv.participants.map(String).filter((p) => p !== String(sender._id));
-  const msg = await Message.create({
+  let msg = await Message.create({
     conversation: conv._id,
     sender: sender._id,
     type,
@@ -74,7 +74,7 @@ async function createAndBroadcast({ sender, conv, type, text = '', media, replyT
     { $set: { lastMessage: msg._id, lastMessageAt: msg.createdAt, 'memberSettings.$[m].hidden': false } },
     { arrayFilters: [{ 'm.hidden': true }] }
   );
-  await msg.populate(MSG_POPULATE);
+  msg = await msg.populate(MSG_POPULATE);
   const ctx = statusContext(conv);
   const out = serializeMessage(msg, null, ctx);
   if (clientId) out.clientId = clientId; // lets the sender match its optimistic message
@@ -129,7 +129,7 @@ async function createSystemMessage(conv, actor, text) {
 /** Marks all unread messages in a conversation as read and notifies the senders. */
 async function markConversationRead(userId, conversationId) {
   const conv = await getConversationForMember(conversationId, userId, { populate: true });
-  const uid = new Types.ObjectId(String(userId));
+  const uid = String(userId);
   const filter = { ...visibleFilter(conv, userId), sender: { $ne: uid }, 'readBy.user': { $ne: uid } };
   const unread = await Message.find(filter, { _id: 1 }).limit(2000).lean();
   if (unread.length) {
@@ -151,7 +151,7 @@ async function markConversationRead(userId, conversationId) {
 
 /** Called when a user connects: everything sent to them while offline is now delivered. */
 async function markDeliveredOnConnect(userId) {
-  const uid = new Types.ObjectId(String(userId));
+  const uid = String(userId);
   const convs = await Conversation.find({ participants: uid }).populate({ path: 'participants', select: 'privacy' });
   for (const conv of convs) {
     const pending = await Message.find(
@@ -175,7 +175,7 @@ async function editMessage(user, messageId, text) {
   if (String(msg.sender) !== String(user._id)) throw forbidden('You can only edit your own messages');
   if (msg.deletedForEveryone) throw badRequest('This message was deleted');
   if (!['text', 'image', 'video', 'document'].includes(msg.type)) throw badRequest('This message cannot be edited');
-  if (Date.now() - msg.createdAt.getTime() > EDIT_WINDOW_MS) throw badRequest('Messages can only be edited within 15 minutes');
+  if (Date.now() - new Date(msg.createdAt).getTime() > EDIT_WINDOW_MS) throw badRequest('Messages can only be edited within 15 minutes');
   text = String(text || '').trim();
   if (!text && msg.type === 'text') throw badRequest('Message cannot be empty');
   msg.text = text;
@@ -192,8 +192,8 @@ async function deleteMessage(user, messageId, scope = 'me') {
   if (scope === 'everyone') {
     if (String(msg.sender) !== String(user._id)) throw forbidden('You can only delete your own messages for everyone');
     if (msg.type === 'system' || msg.type === 'call') throw badRequest('This message cannot be deleted for everyone');
-    if (Date.now() - msg.createdAt.getTime() > DELETE_EVERYONE_WINDOW_MS) throw badRequest('Messages older than 2 days can only be deleted for you');
-    const media = msg.media ? msg.media.toObject() : null;
+    if (Date.now() - new Date(msg.createdAt).getTime() > DELETE_EVERYONE_WINDOW_MS) throw badRequest('Messages older than 2 days can only be deleted for you');
+    const media = msg.media ? structuredClone(msg.media) : null;
     msg.deletedForEveryone = true;
     msg.text = '';
     msg.media = undefined;
@@ -262,7 +262,7 @@ async function forwardMessage(user, messageId, conversationIds) {
         conv,
         type: msg.type,
         text: msg.text,
-        media: msg.media ? msg.media.toObject() : undefined,
+        media: msg.media ? structuredClone(msg.media) : undefined,
         forwarded: true,
         forwardedFrom: msg._id,
       })
@@ -275,11 +275,11 @@ async function forwardMessage(user, messageId, conversationIds) {
 async function messageInfo(user, messageId) {
   const { msg, conv } = await loadMessageForMember(messageId, user._id);
   if (String(msg.sender) !== String(user._id)) throw forbidden('Only the sender can view message info');
-  await msg.populate([{ path: 'readBy.user', select: 'name avatar privacy' }, { path: 'deliveredTo.user', select: 'name avatar' }]);
-  const readers = conv.type === 'group' ? msg.readBy : msg.readBy.filter((r) => r.user?.privacy?.readReceipts !== false && user.privacy?.readReceipts !== false);
+  const hydrated = await msg.populate([{ path: 'readBy.user', select: 'name avatar privacy' }, { path: 'deliveredTo.user', select: 'name avatar' }]);
+  const readers = conv.type === 'group' ? hydrated.readBy : hydrated.readBy.filter((r) => r.user?.privacy?.readReceipts !== false && user.privacy?.readReceipts !== false);
   return {
     readBy: readers.filter((r) => r.user).map((r) => ({ userId: id(r.user), name: r.user.name, at: r.at })),
-    deliveredTo: msg.deliveredTo.filter((r) => r.user).map((r) => ({ userId: id(r.user), name: r.user.name, at: r.at })),
+    deliveredTo: hydrated.deliveredTo.filter((r) => r.user).map((r) => ({ userId: id(r.user), name: r.user.name, at: r.at })),
   };
 }
 
@@ -292,7 +292,7 @@ async function searchMessages(userId, q, conversationId) {
   }
   const convs = await Conversation.find(convQuery).populate(POPULATE[0]);
   if (!convs.length) return [];
-  const uid = new Types.ObjectId(String(userId));
+  const uid = String(userId);
   const docs = await Message.find({
     $or: convs.map((c) => ({ conversation: c._id, createdAt: visibleSince(c, userId) })),
     text: { $regex: escapeRegex(q.slice(0, 100)), $options: 'i' },

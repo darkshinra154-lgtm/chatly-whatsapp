@@ -7,6 +7,7 @@ import { useUI } from '../../context/UIContext';
 import { useSocketEvent } from '../../context/SocketContext';
 import { Avatar, EmptyState, IconButton, SectionHeader, Skeleton } from '../common/ui';
 import { formatDuration, listTime } from '../../utils/format';
+import { t } from '../../i18n';
 
 export default function CallsSection() {
   const [calls, setCalls] = useState(null);
@@ -36,20 +37,20 @@ export default function CallsSection() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <SectionHeader title="Calls" />
+      <SectionHeader title={t("calls.title")} />
       <div className="min-h-0 flex-1 overflow-y-auto">
         {turn === false && (
           <p className="mx-4 mb-2 flex items-start gap-2 rounded-lg bg-panel-2 p-3 text-xs text-ink-2">
-            <Info size={14} className="mt-0.5 shrink-0" /> Calls connect directly between devices using STUN. On strict networks (some mobile data or university Wi-Fi) a TURN server is needed – see README.
+            <Info size={14} className="mt-0.5 shrink-0" /> {t('calls.stunNote')}
           </p>
         )}
         {calls === null ? (
           <Skeleton rows={6} />
         ) : calls.length === 0 ? (
-          <EmptyState icon={Phone} title="No calls yet" text="Open a chat and tap the phone or video icon to call someone." />
+          <EmptyState icon={Phone} title={t("calls.noCalls")} text={t("calls.emptyText")} />
         ) : (
           <>
-            <div className="px-6 pt-2 pb-2 text-[13px] font-medium tracking-wide text-brand uppercase">Recent</div>
+            <div className="px-6 pt-2 pb-2 text-[13px] font-medium tracking-wide text-brand uppercase">{t("calls.recent")}</div>
             {calls.map((c) => {
               const missed = c.direction === 'incoming' && ['missed', 'rejected', 'busy'].includes(c.status);
               const DirIcon = missed ? PhoneMissed : c.direction === 'incoming' ? PhoneIncoming : PhoneOutgoing;
@@ -65,12 +66,12 @@ export default function CallsSection() {
                         </span>
                         {listTime(c.startedAt)}
                         {c.status === 'completed' && ` · ${formatDuration(c.duration)}`}
-                        {c.status === 'rejected' && ' · Declined'}
-                        {c.direction === 'outgoing' && c.status === 'missed' && ' · No answer'}
+                        {c.status === 'rejected' && t('calls.declined')}
+                        {c.direction === 'outgoing' && c.status === 'missed' && t('calls.noAnswer')}
                       </div>
                     </div>
                   </button>
-                  <IconButton icon={c.type === 'video' ? Video : Phone} label={`${c.type} call ${c.peer?.name}`} disabled={busy} onClick={() => callBack(c, c.type)} className="text-brand" />
+                  <IconButton icon={c.type === 'video' ? Video : Phone} label={t("calls.callAria", { kind: c.type === "video" ? t("callErr.video") : t("callErr.voice"), name: c.peer?.name })} disabled={busy} onClick={() => callBack(c, c.type)} className="text-brand" />
                 </div>
               );
             })}

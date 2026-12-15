@@ -9,6 +9,7 @@
     "build": "npm run build --prefix client",
     "start": "npm start --prefix server",
     "seed": "npm run seed --prefix server --",
+    "language": "node scripts/translate.mjs",
     "test": "npm test --prefix server && npm test --prefix client",
     "test:client": "npm test --prefix client",
     "test:server": "npm test --prefix server",

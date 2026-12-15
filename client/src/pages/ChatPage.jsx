@@ -10,6 +10,7 @@ import { IconBell, IconCalls, IconChannel, IconChats, IconSettings, IconStar, Ic
 import ChatsSection from '../components/sidebar/ChatsSection';
 import ChatWindow from '../components/chat/ChatWindow';
 import CallScreen from '../components/calls/CallScreen';
+import { t } from '../i18n';
 
 const NewChatSection = lazy(() => import('../components/sidebar/NewChatSection'));
 const NewGroupSection = lazy(() => import('../components/groups/NewGroupSection'));
@@ -21,11 +22,12 @@ const NotificationsSection = lazy(() => import('../components/sidebar/Notificati
 const SettingsSection = lazy(() => import('../components/settings/SettingsSection'));
 const ContactInfo = lazy(() => import('../components/chat/ContactInfo'));
 
+
 const NAV = [
-  { id: 'chats', label: 'Chats', icon: IconChats },
-  { id: 'status', label: 'Status', icon: IconStatus },
-  { id: 'channels', label: 'Channels', icon: IconChannel },
-  { id: 'calls', label: 'Calls', icon: IconCalls },
+  { id: 'chats', label: () => t('nav.chats'), icon: IconChats },
+  { id: 'status', label: () => t('nav.status'), icon: IconStatus },
+  { id: 'channels', label: () => t('nav.channels'), icon: IconChannel },
+  { id: 'calls', label: () => t('nav.calls'), icon: IconCalls },
 ];
 
 function NavButton({ item, active, onClick, badge, dot }) {
@@ -33,8 +35,8 @@ function NavButton({ item, active, onClick, badge, dot }) {
   return (
     <button
       onClick={onClick}
-      title={item.label}
-      aria-label={item.label}
+      title={typeof item.label === 'function' ? item.label() : item.label}
+      aria-label={typeof item.label === 'function' ? item.label() : item.label}
       className={`relative grid h-11 w-11 place-items-center rounded-full transition ${active ? 'bg-black/10 text-ink dark:bg-white/15' : 'text-icon hover:bg-black/5 dark:hover:bg-white/10'}`}
     >
       <Icon size={22} strokeWidth={active ? 2.3 : 1.9} />
@@ -57,11 +59,11 @@ function EmptyChat() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4 border-b-[6px] border-brand bg-panel-2 p-10 text-center">
       <Logo size={72} />
-      <h2 className="text-3xl font-light">Chatly for Web</h2>
+      <h2 className="text-3xl font-light">{t('home.title')}</h2>
       <p className="max-w-md text-sm leading-relaxed text-ink-2">
-        Send and receive messages, photos, voice notes and documents in real time. Make voice and video calls and share status updates that disappear after 24 hours.
+        {t('home.subtitle')}
       </p>
-      <p className="mt-6 text-xs text-ink-2">{connected ? '🟢 Connected' : '🟠 Connecting to server…'}</p>
+      <p className="mt-6 text-xs text-ink-2">{connected ? t('home.connected') : t('home.connecting')}</p>
     </div>
   );
 }
@@ -112,7 +114,7 @@ export default function ChatPage() {
     }
   };
 
-  const mobileTabs = [...NAV, { id: 'settings', label: 'Settings', icon: IconSettings }];
+  const mobileTabs = [...NAV, { id: 'settings', label: t('nav.settings'), icon: IconSettings }];
 
   return (
     <div className="flex h-dvh w-full justify-center bg-app 2xl:py-5">
@@ -124,11 +126,11 @@ export default function ChatPage() {
               <NavButton key={item.id} item={item} active={section === item.id || (item.id === 'chats' && section === 'archived')} onClick={() => go(item.id)} badge={item.id === 'chats' ? unreadChats : 0} dot={item.id === 'status' && statusDot} />
             ))}
             <div className="my-1 h-px w-8 bg-line" />
-            <NavButton item={{ id: 'starred', label: 'Starred messages', icon: IconStar }} active={section === 'starred'} onClick={() => go('starred')} />
-            <NavButton item={{ id: 'notifications', label: 'Notifications', icon: IconBell }} active={section === 'notifications'} onClick={() => go('notifications')} badge={unreadCount} />
+            <NavButton item={{ id: 'starred', label: t('nav.starred'), icon: IconStar }} active={section === 'starred'} onClick={() => go('starred')} />
+            <NavButton item={{ id: 'notifications', label: t('nav.notifications'), icon: IconBell }} active={section === 'notifications'} onClick={() => go('notifications')} badge={unreadCount} />
             <div className="flex-1" />
-            <NavButton item={{ id: 'settings', label: 'Settings', icon: IconSettings }} active={section === 'settings'} onClick={() => go('settings')} />
-            <button onClick={() => go('profile')} title="Profile" aria-label="Profile" className={`rounded-full ${section === 'profile' ? 'ring-2 ring-brand' : ''}`}>
+            <NavButton item={{ id: 'settings', label: t('nav.settings'), icon: IconSettings }} active={section === 'settings'} onClick={() => go('settings')} />
+            <button onClick={() => go('profile')} title={t('nav.profile')} aria-label={t('nav.profile')} className={`rounded-full ${section === 'profile' ? 'ring-2 ring-brand' : ''}`}>
               <Avatar user={user} size={34} />
             </button>
           </nav>
@@ -152,7 +154,7 @@ export default function ChatPage() {
                       {badge ? <span className="absolute -top-1 right-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">{badge}</span> : null}
                       {item.id === 'status' && statusDot ? <span className="absolute top-0.5 right-4 h-2 w-2 rounded-full bg-brand" /> : null}
                     </span>
-                    <span className={active ? 'font-semibold text-ink' : 'text-ink-2'}>{item.label}</span>
+                    <span className={active ? 'font-semibold text-ink' : 'text-ink-2'}>{typeof item.label === 'function' ? item.label() : item.label}</span>
                   </button>
                 );
               })}

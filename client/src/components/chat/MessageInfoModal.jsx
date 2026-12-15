@@ -3,6 +3,7 @@ import { CheckCheck } from 'lucide-react';
 import { messageApi } from '../../services/api';
 import { Avatar, Modal, Spinner } from '../common/ui';
 import { relativeTime, messagePreview } from '../../utils/format';
+import { t } from '../../i18n';
 
 export default function MessageInfoModal({ message, conversation, onClose }) {
   const [info, setInfo] = useState(null);
@@ -31,7 +32,7 @@ export default function MessageInfoModal({ message, conversation, onClose }) {
   );
 
   return (
-    <Modal open onClose={onClose} title="Message info">
+    <Modal open onClose={onClose} title={t("info.title")}>
       <div className="rounded-lg bg-bubble-out px-3 py-2 text-sm">{messagePreview(message)}</div>
       {error && <p className="mt-4 text-sm text-danger">{error}</p>}
       {!info && !error && (
@@ -41,8 +42,8 @@ export default function MessageInfoModal({ message, conversation, onClose }) {
       )}
       {info && (
         <>
-          <List title="Read by" rows={info.readBy} blue />
-          <List title="Delivered to" rows={info.deliveredTo.filter((d) => !info.readBy.some((r) => r.userId === d.userId))} />
+          <List title={t("info.readBy")} rows={info.readBy} blue />
+          <List title={t("info.deliveredTo")} rows={info.deliveredTo.filter((d) => !info.readBy.some((r) => r.userId === d.userId))} />
         </>
       )}
     </Modal>

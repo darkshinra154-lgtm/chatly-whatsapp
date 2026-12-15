@@ -10,11 +10,12 @@ import { EmptyState, IconButton, Menu, Skeleton } from '../common/ui';
 import { IconArchive, IconChats, IconMenu, IconNewChat, IconSearch } from '../common/icons';
 import ChatListItem from './ChatListItem';
 import SearchResults from './SearchResults';
+import { t } from '../../i18n';
 
-const FILTERS = [
-  { id: 'all', label: 'All' },
-  { id: 'unread', label: 'Unread' },
-  { id: 'groups', label: 'Groups' },
+const FILTERS = () => [
+  { id: 'all', label: t('chats.all') },
+  { id: 'unread', label: t('chats.unread') },
+  { id: 'groups', label: t('chats.groups') },
 ];
 
 export default function ChatsSection({ archived = false, onNavigate }) {
@@ -54,24 +55,24 @@ export default function ChatsSection({ archived = false, onNavigate }) {
       try {
         if (action === 'read') return chat.markRead(id);
         if (action === 'delete') {
-          const ok = await ui.confirm({ title: 'Delete this chat?', message: 'Messages will be removed from your device only. The other person keeps their copy.', confirmLabel: 'Delete chat', danger: true });
+          const ok = await ui.confirm({ title: t('chat.deleteTitle'), message: t('chat.deleteText'), confirmLabel: t('chat.deleteChat'), danger: true });
           if (!ok) return;
         }
         if (action === 'mute') {
           const hours = await ui.confirm({
-            title: 'Mute notifications',
-            message: 'Other members will not see that you muted this chat.',
+            title: t('chat.muteTitle'),
+            message: t('chat.muteText'),
             options: [
-              { label: '8 hours', value: 8 },
-              { label: '1 week', value: 168 },
-              { label: 'Always', value: -1 },
+              { label: t('chat.mute8h'), value: 8 },
+              { label: t('chat.mute1w'), value: 168 },
+              { label: t('chat.muteAlways'), value: -1 },
             ],
           });
           if (!hours) return;
           return chat.chatAction(id, 'mute', { muteHours: hours > 0 ? hours : 0 });
         }
         await chat.chatAction(id, action);
-        const labels = { archive: 'Chat archived', unarchive: 'Chat unarchived', pin: 'Chat pinned', unpin: 'Chat unpinned', unmute: 'Chat unmuted', delete: 'Chat deleted' };
+        const labels = { archive: t('chat.toast.archived'), unarchive: t('chat.toast.unarchived'), pin: t('chat.toast.pinned'), unpin: t('chat.toast.unpinned'), unmute: t('chat.toast.unmuted'), delete: t('chat.toast.deleted') };
         if (labels[action]) ui.toast(labels[action]);
       } catch (err) {
         ui.error(err.message);
@@ -83,15 +84,15 @@ export default function ChatsSection({ archived = false, onNavigate }) {
   const filtered = list.filter((c) => c.type !== 'channel' && (filter === 'unread' ? c.unreadCount > 0 : filter === 'groups' ? c.type === 'group' : true));
 
   const menuItems = [
-    { label: 'New group', icon: Users, onClick: () => onNavigate('newGroup') },
-    { label: 'Starred messages', icon: Star, onClick: () => onNavigate('starred') },
-    { label: 'Archived', icon: IconArchive, onClick: () => onNavigate('archived') },
-    { label: 'Settings', icon: Settings, onClick: () => onNavigate('settings') },
+    { label: t('chat.menu.newGroup'), icon: Users, onClick: () => onNavigate('newGroup') },
+    { label: t('chat.menu.starred'), icon: Star, onClick: () => onNavigate('starred') },
+    { label: t('chat.menu.archived'), icon: IconArchive, onClick: () => onNavigate('archived') },
+    { label: t('chat.menu.settings'), icon: Settings, onClick: () => onNavigate('settings') },
     {
-      label: 'Log out',
+      label: t('chat.menu.logOut'),
       icon: LogOut,
       danger: true,
-      onClick: async () => (await ui.confirm({ title: 'Log out?', message: `You will be logged out of ${user.name}'s account on this device.`, confirmLabel: 'Log out', danger: true })) && logout(),
+      onClick: async () => (await ui.confirm({ title: t('chat.logoutTitle'), message: t('chat.logoutText', { name: user.name }), confirmLabel: t('chat.menu.logOut'), danger: true })) && logout(),
     },
   ];
 
@@ -106,15 +107,15 @@ export default function ChatsSection({ archived = false, onNavigate }) {
       <header className="flex h-[60px] shrink-0 items-center gap-1.5 px-4 md:h-[64px]">
         {archived ? (
           <>
-            <IconButton icon={ArrowLeft} label="Back" onClick={() => onNavigate('chats')} />
-            <h1 className="flex-1 pl-1 text-[19px] font-semibold">Archived</h1>
+            <IconButton icon={ArrowLeft} label={t('common.back')} onClick={() => onNavigate('chats')} />
+            <h1 className="flex-1 pl-1 text-[19px] font-semibold">{t('chats.archivedTitle')}</h1>
           </>
         ) : (
           <>
-            <h1 className={`flex-1 pl-1 text-[22px] font-bold ${isMobile ? 'text-brand-dark dark:text-ink' : ''}`}>{isMobile ? 'Chatly' : 'Chats'}</h1>
-            {isMobile && <IconButton icon={Bell} label="Notifications" onClick={() => onNavigate('notifications')} badge={unreadCount} />}
-            {!isMobile && <IconButton icon={IconNewChat} label="New chat" onClick={() => onNavigate('newChat')} />}
-            <Menu trigger={<IconButton icon={IconMenu} label="Menu" />} items={menuItems} />
+            <h1 className={`flex-1 pl-1 text-[22px] font-bold ${isMobile ? 'text-brand-dark dark:text-ink' : ''}`}>{isMobile ? t('appName') : t('nav.chats')}</h1>
+            {isMobile && <IconButton icon={Bell} label={t('nav.notifications')} onClick={() => onNavigate('notifications')} badge={unreadCount} />}
+            {!isMobile && <IconButton icon={IconNewChat} label={t('nav.newChat')} onClick={() => onNavigate('newChat')} />}
+            <Menu trigger={<IconButton icon={IconMenu} label={t('chat.moreOptions')} />} items={menuItems} />
           </>
         )}
       </header>
@@ -126,11 +127,11 @@ export default function ChatsSection({ archived = false, onNavigate }) {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search or start a new chat"
+              placeholder={t('chats.searchPlaceholder')}
               className="min-w-0 flex-1 bg-transparent text-[14.5px] text-ink outline-none placeholder:text-ink-2"
             />
             {q && (
-              <button onClick={() => setQ('')} aria-label="Clear search" className="text-icon">
+              <button onClick={() => setQ('')} aria-label={t('common.clearSearch')} className="text-icon">
                 <X size={16} />
               </button>
             )}
@@ -140,7 +141,7 @@ export default function ChatsSection({ archived = false, onNavigate }) {
 
       {!archived && !results && (
         <div className="flex gap-2 px-3 pb-2">
-          {FILTERS.map((f) => (
+          {FILTERS().map((f) => (
             <button
               key={f.id}
               onClick={() => setFilter(f.id)}
@@ -160,11 +161,11 @@ export default function ChatsSection({ archived = false, onNavigate }) {
           <Skeleton rows={8} />
         ) : (
           <>
-            {archived && <p className="px-6 py-3 text-center text-[13px] text-ink-2">These chats stay archived when new messages are received.</p>}
+            {archived && <p className="px-6 py-3 text-center text-[13px] text-ink-2">{t('chats.archivedNote')}</p>}
             {!archived && archivedCount > 0 && filter === 'all' && (
               <button onClick={() => onNavigate('archived')} className="flex h-12 w-full items-center gap-6 px-6 hover:bg-hover">
                 <IconArchive size={20} className="text-brand" />
-                <span className="flex-1 text-left">Archived</span>
+                <span className="flex-1 text-left">{t('chats.archivedTitle')}</span>
                 {archivedUnread > 0 && <span className="text-xs font-medium text-brand">{archivedUnread}</span>}
               </button>
             )}
@@ -173,17 +174,17 @@ export default function ChatsSection({ archived = false, onNavigate }) {
             ))}
             {filtered.length === 0 &&
               (archived ? (
-                <EmptyState icon={Archive} title="No archived chats" />
+                <EmptyState icon={Archive} title={t('chats.noArchived')} />
               ) : filter !== 'all' ? (
-                <EmptyState icon={Search} title={filter === 'unread' ? 'No unread chats' : 'No groups yet'} />
+                <EmptyState icon={Search} title={filter === 'unread' ? t('chats.noUnread') : t('chats.noGroups')} />
               ) : (
                 <EmptyState
                   icon={MessageCircle}
-                  title="No chats yet"
-                  text="Start a conversation with someone who uses Chatly."
+                  title={t('chats.noChats')}
+                  text={t('chats.noChatsText')}
                   action={
                     <button onClick={() => onNavigate('newChat')} className="mt-2 rounded-full bg-brand px-5 py-2 text-sm font-medium text-white">
-                      Start a chat
+                      {t('chats.startChat')}
                     </button>
                   }
                 />
@@ -193,7 +194,7 @@ export default function ChatsSection({ archived = false, onNavigate }) {
       </div>
 
       {isMobile && !archived && (
-        <button onClick={() => onNavigate('newChat')} aria-label="New chat" className="absolute right-4 bottom-4 grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-lg active:scale-95">
+        <button onClick={() => onNavigate('newChat')} aria-label={t('nav.newChat')} className="absolute right-4 bottom-4 grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-lg active:scale-95">
           <IconNewChat size={26} />
         </button>
       )}

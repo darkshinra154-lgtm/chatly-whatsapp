@@ -1,58 +1,38 @@
-const { Schema, model, Types } = require('mongoose');
-const { mediaSchema } = require('./shared');
+const { model } = require('../services/jsondb');
+
+const now = () => new Date().toISOString();
 
 /** Per-member settings – every user manages pin/archive/mute/clear independently. */
-const memberSettingSchema = new Schema(
-  {
-    user: { type: Types.ObjectId, ref: 'User', required: true },
-    joinedAt: { type: Date, default: Date.now },
-    pinnedAt: { type: Date, default: null },
-    archived: { type: Boolean, default: false },
-    mutedUntil: { type: Date, default: null },
-    clearedAt: { type: Date, default: null },
-    hidden: { type: Boolean, default: false },
-  },
-  { _id: false }
-);
+function defaultMemberSettings() {
+  return [];
+}
 
-const conversationSchema = new Schema(
-  {
-    type: { type: String, enum: ['private', 'group', 'channel'], required: true },
-    participants: [{ type: Types.ObjectId, ref: 'User', required: true }],
-    // "userA_userB" (sorted) – guarantees only one private chat per pair
-    privateKey: { type: String, unique: true, sparse: true },
-    name: { type: String, trim: true, maxlength: 60 },
-    description: { type: String, trim: true, maxlength: 500, default: '' },
-    image: { type: mediaSchema, default: undefined },
-    admins: [{ type: Types.ObjectId, ref: 'User' }],
-    createdBy: { type: Types.ObjectId, ref: 'User' },
-    settings: {
-      onlyAdminsCanSend: { type: Boolean, default: false },
-      onlyAdminsCanEdit: { type: Boolean, default: true },
+module.exports = model('Conversation', 'conversations', {
+  refs: { participants: 'users', admins: 'users', lastMessage: 'messages' },
+  defaults: () => ({
+    type: 'private',
+    participants: [],
+    privateKey: undefined,
+    name: undefined,
+    description: '',
+    image: undefined,
+    admins: [],
+    createdBy: undefined,
+    settings: { onlyAdminsCanSend: false, onlyAdminsCanEdit: true },
+    lastMessage: null,
+    lastMessageAt: now(),
+    memberSettings: defaultMemberSettings(),
+  }),
+  methods: {
+    isMember: (doc, userId) => (doc.participants || []).some((p) => String(p && p._id ? p._id : p) === String(userId)),
+    isAdmin: (doc, userId) => (doc.admins || []).some((a) => String(a && a._id ? a._id : a) === String(userId)),
+    settingsFor: (doc, userId) => {
+      let s = (doc.memberSettings || []).find((m) => String(m && m.user && m.user._id ? m.user._id : m.user) === String(userId));
+      if (!s) {
+        doc.memberSettings.push({ user: String(userId), joinedAt: doc.createdAt || now(), pinnedAt: null, archived: false, mutedUntil: null, clearedAt: null, hidden: false });
+        s = doc.memberSettings[doc.memberSettings.length - 1];
+      }
+      return s;
     },
-    lastMessage: { type: Types.ObjectId, ref: 'Message', default: null },
-    lastMessageAt: { type: Date, default: Date.now },
-    memberSettings: [memberSettingSchema],
   },
-  { timestamps: true }
-);
-
-conversationSchema.index({ participants: 1, lastMessageAt: -1 });
-conversationSchema.index({ type: 1, name: 1 });
-
-conversationSchema.methods.isMember = function isMember(userId) {
-  return this.participants.some((p) => String(p._id || p) === String(userId));
-};
-conversationSchema.methods.isAdmin = function isAdmin(userId) {
-  return this.admins.some((a) => String(a._id || a) === String(userId));
-};
-conversationSchema.methods.settingsFor = function settingsFor(userId) {
-  let s = this.memberSettings.find((m) => String(m.user) === String(userId));
-  if (!s) {
-    this.memberSettings.push({ user: userId, joinedAt: this.createdAt || new Date() });
-    s = this.memberSettings[this.memberSettings.length - 1];
-  }
-  return s;
-};
-
-module.exports = model('Conversation', conversationSchema);
+});

@@ -1,33 +1,28 @@
 /**
- * Test harness: starts an in-memory MongoDB (or uses TEST_MONGODB_URI), the Express app and Socket.IO.
+ * Test harness: starts the JSON file database in a temp folder, the Express app and Socket.IO.
  */
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-test-secret-test-secret-1234';
 
 const http = require('http');
-const mongoose = require('mongoose');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const request = require('supertest');
 const { io: ioClient } = require('socket.io-client');
 const sharp = require('sharp');
 const { connectDB } = require('../config/db');
+const { dropDatabase, disconnectDB } = require('../services/jsondb');
 const { createApp } = require('../app');
 const { initSocket } = require('../sockets');
 
-let mongo;
 let server;
 let baseUrl;
 let counter = 0;
 
 async function startServer() {
-  let uri = process.env.TEST_MONGODB_URI;
-  if (!uri) {
-    const { MongoMemoryServer } = require('mongodb-memory-server');
-    mongo = await MongoMemoryServer.create();
-    uri = mongo.getUri('chatly-test');
-  }
-  await connectDB(uri);
-  await mongoose.connection.db.dropDatabase();
-  await Promise.all(Object.values(mongoose.models).map((m) => m.syncIndexes()));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'chatly-test-'));
+  await connectDB(dataDir);
   const app = createApp();
   server = http.createServer(app);
   initSocket(server);
@@ -40,9 +35,8 @@ async function stopServer() {
   const { getIO } = require('../services/realtime');
   getIO()?.close();
   await new Promise((r) => server.close(r));
-  await mongoose.connection.db.dropDatabase().catch(() => {});
-  await mongoose.disconnect();
-  if (mongo) await mongo.stop();
+  await dropDatabase();
+  await disconnectDB();
 }
 
 const api = () => request(baseUrl);

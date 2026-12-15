@@ -1,4 +1,4 @@
-const { isValidObjectId } = require('mongoose');
+const { isValidObjectId } = require('../services/jsondb');
 const { User, Conversation, Report } = require('../models');
 const { notFound, conflict, badRequest } = require('../utils/AppError');
 const { selfUser, publicUser, mediaOut } = require('../services/serialize');
@@ -34,7 +34,7 @@ async function updateMe(req, res) {
 
 async function updateAvatar(req, res) {
   const media = await processUpload(req.file, { purpose: 'avatar' });
-  const old = req.user.avatar ? req.user.avatar.toObject() : null;
+  const old = req.user.avatar ? structuredClone(req.user.avatar) : null;
   req.user.avatar = media;
   await req.user.save();
   await removeMedia(old);
@@ -43,7 +43,7 @@ async function updateAvatar(req, res) {
 }
 
 async function removeAvatar(req, res) {
-  const old = req.user.avatar ? req.user.avatar.toObject() : null;
+  const old = req.user.avatar ? structuredClone(req.user.avatar) : null;
   req.user.avatar = undefined;
   await req.user.save();
   await removeMedia(old);

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Play, Pause, Mic, Headphones } from 'lucide-react';
 import { formatDuration } from '../../utils/format';
+import { t } from '../../i18n';
 import { Avatar } from '../common/ui';
 
 /** Voice/audio player with play/pause, seek, playback speed and duration. */
@@ -79,7 +80,7 @@ export default function AudioPlayer({ src, duration: knownDuration, voice = fals
           <Headphones size={20} />
         </div>
       )}
-      <button onClick={toggle} className="grid h-9 w-9 shrink-0 place-items-center text-icon" aria-label={playing ? 'Pause' : 'Play'}>
+      <button onClick={toggle} className="grid h-9 w-9 shrink-0 place-items-center text-icon" aria-label={playing ? t('common.pause') : t('common.play')}>
         {playing ? <Pause size={26} fill="currentColor" /> : <Play size={26} fill="currentColor" />}
       </button>
       <div className="relative h-6 min-w-0 flex-1">
@@ -96,7 +97,7 @@ export default function AudioPlayer({ src, duration: knownDuration, voice = fals
           step="0.1"
           value={pct}
           onChange={seek}
-          aria-label="Seek"
+          aria-label={t("common.seek")}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         />
         <div className="mt-0.5 flex justify-between text-[11px] text-ink-2">

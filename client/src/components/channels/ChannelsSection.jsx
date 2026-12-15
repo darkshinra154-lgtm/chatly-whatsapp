@@ -6,6 +6,7 @@ import { channelsApi } from '../../services/api';
 import { Avatar, EmptyState, IconButton, SectionHeader, Skeleton, Spinner } from '../common/ui';
 import { IconChannel } from '../common/icons';
 import { messagePreview, relativeTime } from '../../utils/format';
+import { t } from '../../i18n';
 
 const CreateChannel = lazy(() => import('../groups/CreateChannelModal'));
 
@@ -62,7 +63,7 @@ export default function ChannelsSection() {
           </div>
           <div className="flex items-center gap-1.5 text-sm text-ink-2">
             <div className="min-w-0 flex-1 truncate">
-              {last ? messagePreview(last, '') : conv.description || 'New channel'}
+              {last ? messagePreview(last, '') : conv.description || t('channels.new')}
             </div>
             {discoverItem ? (
               busy === conv.id ? (
@@ -90,18 +91,18 @@ export default function ChannelsSection() {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <SectionHeader
-        title="Channels"
-        actions={<IconButton icon={Plus} label="Create channel" onClick={() => setCreating(true)} />}
+        title={t("channels.title")}
+        actions={<IconButton icon={Plus} label={t("channels.create")} onClick={() => setCreating(true)} />}
       />
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {mine.length > 0 && <div className="px-6 pb-2 pt-3 text-[13px] font-medium uppercase tracking-wide text-brand">Your channels</div>}
+        {mine.length > 0 && <div className="px-6 pb-2 pt-3 text-[13px] font-medium uppercase tracking-wide text-brand">{t("channels.yours")}</div>}
         {loaded ? mine.map((c) => <Row key={c.id} conv={c} />) : <Skeleton rows={3} />}
 
-        <div className="px-6 pb-2 pt-3 text-[13px] font-medium uppercase tracking-wide text-brand">Find channels</div>
+        <div className="px-6 pb-2 pt-3 text-[13px] font-medium uppercase tracking-wide text-brand">{t("channels.discover")}</div>
         {discover === null ? (
           <Skeleton rows={4} />
         ) : others.length === 0 ? (
-          <EmptyState icon={IconChannel} title="No other channels yet" text="Create a channel and share your updates with everyone who follows it." />
+          <EmptyState icon={IconChannel} title={t("channels.noOthers")} text={t("channels.emptyText")} />
         ) : (
           others.map((c) => <Row key={c.id} conv={c} discoverItem={c} />)
         )}

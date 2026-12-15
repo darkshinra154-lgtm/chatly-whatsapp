@@ -4,6 +4,7 @@ import { Mic, MicOff, Video, VideoOff, PhoneOff, Phone, SwitchCamera, Minimize2,
 import { useCall } from '../../context/CallContext';
 import { Avatar } from '../common/ui';
 import { formatDuration } from '../../utils/format';
+import { t } from '../../i18n';
 
 function VideoEl({ stream, muted, className, mirror }) {
   const ref = useRef(null);
@@ -60,19 +61,19 @@ export default function CallScreen() {
             </div>
           </div>
           <h2 className="mt-6 text-2xl font-medium">{peer.name}</h2>
-          <p className="mt-1 text-white/70">Incoming {isVideo ? 'video' : 'voice'} call…</p>
+          <p className="mt-1 text-white/70">{t('callErr.incoming', { kind: isVideo ? t('callErr.video') : t('callErr.voice') })}</p>
           <div className="mt-10 flex justify-around">
             <div className="flex flex-col items-center gap-2">
-              <ControlButton danger big label="Decline" onClick={rejectCall}>
+              <ControlButton danger big label={t("callErr.decline")} onClick={rejectCall}>
                 <PhoneOff size={26} />
               </ControlButton>
-              <span className="text-sm text-white/70">Decline</span>
+              <span className="text-sm text-white/70">{t("callErr.decline")}</span>
             </div>
             <div className="flex flex-col items-center gap-2">
-              <button onClick={acceptCall} aria-label="Accept" className="grid h-16 w-16 animate-bounce place-items-center rounded-full bg-accent text-white">
+              <button onClick={acceptCall} aria-label={t("callErr.accept")} className="grid h-16 w-16 animate-bounce place-items-center rounded-full bg-accent text-white">
                 {isVideo ? <Video size={26} /> : <Phone size={26} />}
               </button>
-              <span className="text-sm text-white/70">Accept</span>
+              <span className="text-sm text-white/70">{t("callErr.accept")}</span>
             </div>
           </div>
         </div>
@@ -83,15 +84,15 @@ export default function CallScreen() {
 
   const statusText =
     call.status === 'preparing'
-      ? 'Starting…'
+      ? t('callErr.starting')
       : call.status === 'ringing'
-        ? 'Ringing…'
+        ? t('callErr.ringing')
         : call.status === 'connecting'
-          ? 'Connecting…'
+          ? t('callErr.connecting')
           : call.status === 'ended'
-            ? call.endMessage || 'Call ended'
+            ? call.endMessage || t('callErr.ended')
             : call.reconnecting
-              ? 'Reconnecting…'
+              ? t('callErr.reconnecting')
               : null;
   const showRemoteVideo = isVideo && remoteStream && call.status === 'active' && call.remoteMedia?.video !== false;
 
@@ -103,10 +104,10 @@ export default function CallScreen() {
           <div className="font-medium">{peer.name}</div>
           <div className="text-xs text-white/70">{call.connectedAt ? <Timer since={call.connectedAt} /> : statusText}</div>
         </div>
-        <button onClick={() => setMinimized(false)} className="grid h-9 w-9 place-items-center rounded-full bg-white/15" aria-label="Expand call">
+        <button onClick={() => setMinimized(false)} className="grid h-9 w-9 place-items-center rounded-full bg-white/15" aria-label={t("callErr.expand")}>
           <Maximize2 size={16} />
         </button>
-        <button onClick={hangUp} className="grid h-9 w-9 place-items-center rounded-full bg-danger" aria-label="End call">
+        <button onClick={hangUp} className="grid h-9 w-9 place-items-center rounded-full bg-danger" aria-label={t("callErr.end")}>
           <PhoneOff size={16} />
         </button>
         {/* keep remote audio playing while minimized */}
@@ -128,7 +129,7 @@ export default function CallScreen() {
       )}
 
       <header className="relative z-10 flex items-start justify-between p-4">
-        <button onClick={() => setMinimized(true)} className="grid h-10 w-10 place-items-center rounded-full bg-black/20" aria-label="Minimize call">
+        <button onClick={() => setMinimized(true)} className="grid h-10 w-10 place-items-center rounded-full bg-black/20" aria-label={t("callErr.minimize")}>
           <Minimize2 size={18} />
         </button>
         <span className="rounded-full bg-black/20 px-3 py-1 text-xs">🔒 Peer-to-peer · WebRTC</span>
@@ -141,8 +142,8 @@ export default function CallScreen() {
           </div>
           <h2 className="text-3xl font-light">{peer.name}</h2>
           <p className="text-white/80">{statusText || <Timer since={call.connectedAt} />}</p>
-          {call.status === 'active' && call.remoteMedia?.audio === false && <p className="text-sm text-white/70">{peer.name?.split(' ')[0]} muted their microphone</p>}
-          {isVideo && call.status === 'active' && call.remoteMedia?.video === false && <p className="text-sm text-white/70">Camera is off</p>}
+          {call.status === 'active' && call.remoteMedia?.audio === false && <p className="text-sm text-white/70">{t('callErr.micMuted', { name: peer.name?.split(' ')[0] })}</p>}
+          {isVideo && call.status === 'active' && call.remoteMedia?.video === false && <p className="text-sm text-white/70">{t('callErr.cameraOffPeer')}</p>}
         </div>
       )}
       {showRemoteVideo && (
@@ -160,20 +161,20 @@ export default function CallScreen() {
       <div className="safe-bottom relative z-10 flex justify-center gap-4 px-4 pt-4 pb-8">
         {call.status !== 'ended' && (
           <>
-            <ControlButton label={call.muted ? 'Unmute' : 'Mute'} active={call.muted} onClick={toggleMute}>
+            <ControlButton label={call.muted ? t('callErr.unmute') : t('callErr.mute')} active={call.muted} onClick={toggleMute}>
               {call.muted ? <MicOff size={24} /> : <Mic size={24} />}
             </ControlButton>
             {isVideo && (
-              <ControlButton label={call.cameraOff ? 'Turn camera on' : 'Turn camera off'} active={call.cameraOff} onClick={toggleCamera}>
+              <ControlButton label={call.cameraOff ? t('callErr.cameraOn') : t('callErr.cameraOff')} active={call.cameraOff} onClick={toggleCamera}>
                 {call.cameraOff ? <VideoOff size={24} /> : <Video size={24} />}
               </ControlButton>
             )}
             {isVideo && canSwitch && (
-              <ControlButton label="Switch camera" onClick={switchCamera}>
+              <ControlButton label={t("callErr.switch")} onClick={switchCamera}>
                 <SwitchCamera size={24} />
               </ControlButton>
             )}
-            <ControlButton danger label="End call" onClick={hangUp}>
+            <ControlButton danger label={t("callErr.end")} onClick={hangUp}>
               <PhoneOff size={24} />
             </ControlButton>
           </>

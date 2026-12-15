@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useVoiceRecorder, useIsMobile } from '../../hooks';
 import { IconButton, Menu } from '../common/ui';
 import { colorFor, formatDuration, messagePreview } from '../../utils/format';
+import { t } from '../../i18n';
 import AttachmentPreview from './AttachmentPreview';
 
 const EmojiPicker = lazy(() => import('./EmojiPicker'));
@@ -20,12 +21,12 @@ function VoicePreview({ blob, seconds }) {
     <div className="flex flex-1 items-center gap-2 rounded-full bg-input px-3 py-2">
       <button
         onClick={() => (audio.current.paused ? audio.current.play() : audio.current.pause())}
-        aria-label={playing ? 'Pause preview' : 'Play preview'}
+        aria-label={playing ? t('composer.pausePreview') : t('composer.playPreview')}
         className="text-icon"
       >
         {playing ? <Pause size={22} /> : <Play size={22} />}
       </button>
-      <span className="text-sm text-ink-2">Voice message · {formatDuration(seconds)}</span>
+      <span className="text-sm text-ink-2">{t('composer.voiceLabel', { d: formatDuration(seconds) })}</span>
       <audio ref={audio} src={url} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
     </div>
   );
@@ -180,10 +181,10 @@ export default function Composer({ conversation, replyTo, onCancelReply, editing
               <div className="flex items-center gap-1 text-[13px] font-medium" style={{ color: editing ? '#00a884' : colorFor(bannerMsg.senderId) }}>
                 {editing ? (
                   <>
-                    <Pencil size={13} /> Editing message
+                    <Pencil size={13} /> {t('composer.editPlaceholder')}
                   </>
                 ) : bannerMsg.senderId === user.id ? (
-                  'You'
+                  t('common.you')
                 ) : (
                   bannerMsg.senderName || conversation.participants.find((p) => p.id === bannerMsg.senderId)?.name
                 )}
@@ -194,7 +195,7 @@ export default function Composer({ conversation, replyTo, onCancelReply, editing
           </div>
           <IconButton
             icon={X}
-            label="Cancel"
+            label={t("common.cancel")}
             onClick={() => {
               if (editing) {
                 onCancelEdit();
@@ -227,7 +228,7 @@ export default function Composer({ conversation, replyTo, onCancelReply, editing
       <div className="safe-bottom flex items-end gap-1 px-2 pt-2 md:gap-2 md:px-4">
         {recorder.state === 'recording' ? (
           <>
-            <IconButton icon={Trash2} label="Cancel recording" onClick={recorder.cancel} className="text-danger" />
+            <IconButton icon={Trash2} label={t("composer.cancelRecording")} onClick={recorder.cancel} className="text-danger" />
             <div className="flex h-11 flex-1 items-center gap-3 rounded-full bg-input px-4">
               <span className="h-3 w-3 animate-pulse rounded-full bg-danger" />
               <span className="font-mono text-sm tabular-nums">{formatDuration(recorder.seconds)}</span>
@@ -236,17 +237,17 @@ export default function Composer({ conversation, replyTo, onCancelReply, editing
                   <span key={i} className="w-[3px] rounded-full bg-brand transition-all" style={{ height: `${Math.max(12, Math.min(100, recorder.level * 260 * (0.5 + ((i * 37) % 10) / 10)))}%` }} />
                 ))}
               </div>
-              <span className="hidden text-xs text-ink-2 sm:inline">Recording…</span>
+              <span className="hidden text-xs text-ink-2 sm:inline">{t("composer.recording")}</span>
             </div>
-            <button onClick={recorder.stop} aria-label="Stop recording" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-danger text-white">
+            <button onClick={recorder.stop} aria-label={t("composer.stopRecording")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-danger text-white">
               <Square size={18} fill="currentColor" />
             </button>
           </>
         ) : recorder.state === 'preview' ? (
           <>
-            <IconButton icon={Trash2} label="Discard voice message" onClick={recorder.cancel} className="text-danger" />
+            <IconButton icon={Trash2} label={t("composer.discardVoice")} onClick={recorder.cancel} className="text-danger" />
             <VoicePreview blob={recorder.blob} seconds={recorder.seconds} />
-            <button onClick={sendVoice} aria-label="Send voice message" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-white">
+            <button onClick={sendVoice} aria-label={t("composer.sendVoice")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-white">
               <Send size={20} />
             </button>
           </>
@@ -255,7 +256,7 @@ export default function Composer({ conversation, replyTo, onCancelReply, editing
             <div className="flex min-h-[48px] flex-1 items-center gap-1 rounded-lg bg-input pr-1 pl-1.5">
               <IconButton
                 icon={emojiOpen ? X : Smile}
-                label="Emoji"
+                label={t("composer.emoji")}
                 onClick={() => setEmojiOpen((o) => !o)}
                 size={22}
                 className="shrink-0"
@@ -264,12 +265,12 @@ export default function Composer({ conversation, replyTo, onCancelReply, editing
                 <Menu
                   align="left"
                   className="shrink-0"
-                  trigger={<IconButton icon={Paperclip} label="Attach" size={22} />}
+                  trigger={<IconButton icon={Paperclip} label={t("composer.attach")} size={22} />}
                   items={[
-                    { label: 'Photos & videos', icon: ImageIcon, onClick: () => fileInputs.media.current.click() },
-                    { label: 'Document', icon: FileText, onClick: () => fileInputs.document.current.click() },
-                    { label: 'Audio', icon: Headphones, onClick: () => fileInputs.audio.current.click() },
-                    isMobile && { label: 'Camera', icon: Camera, onClick: () => fileInputs.camera.current.click() },
+                    { label: t('composer.photosVideos'), icon: ImageIcon, onClick: () => fileInputs.media.current.click() },
+                    { label: t('composer.document'), icon: FileText, onClick: () => fileInputs.document.current.click() },
+                    { label: t('composer.audio'), icon: Headphones, onClick: () => fileInputs.audio.current.click() },
+                    isMobile && { label: t('composer.camera'), icon: Camera, onClick: () => fileInputs.camera.current.click() },
                   ]}
                 />
               )}
@@ -282,16 +283,16 @@ export default function Composer({ conversation, replyTo, onCancelReply, editing
                 onBlur={stopTyping}
                 rows={1}
                 maxLength={5000}
-                placeholder={editing ? 'Edit message' : 'Type a message'}
+                placeholder={editing ? t('composer.editPlaceholder') : t('composer.placeholder')}
                 className="max-h-[140px] min-h-[48px] flex-1 resize-none bg-transparent py-[14px] text-[15px] leading-[20px] outline-none placeholder:text-ink-2"
               />
             </div>
             {text.trim() || editing ? (
-              <button onClick={submit} aria-label={editing ? 'Save edit' : 'Send'} className="grid h-[48px] w-[48px] shrink-0 place-items-center rounded-full bg-brand text-white active:scale-95">
+              <button onClick={submit} aria-label={editing ? t('composer.saveEdit') : t('common.send')} className="grid h-[48px] w-[48px] shrink-0 place-items-center rounded-full bg-brand text-white active:scale-95">
                 <Send size={22} className="-translate-x-px translate-y-px" />
               </button>
             ) : (
-              <button onClick={startRecording} aria-label="Record voice message" title="Record voice message" className="grid h-[48px] w-[48px] shrink-0 place-items-center rounded-full text-icon hover:bg-black/5 active:scale-95 dark:hover:bg-white/10">
+              <button onClick={startRecording} aria-label={t('composer.record')} title={t('composer.record')} className="grid h-[48px] w-[48px] shrink-0 place-items-center rounded-full text-icon hover:bg-black/5 active:scale-95 dark:hover:bg-white/10">
                 <Mic size={24} />
               </button>
             )}

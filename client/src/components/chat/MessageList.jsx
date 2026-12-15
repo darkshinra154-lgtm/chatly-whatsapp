@@ -5,6 +5,7 @@ import { useUI } from '../../context/UIContext';
 import MessageBubble from '../messages/MessageBubble';
 import { Spinner } from '../common/ui';
 import { dayLabel, isSameDay } from '../../utils/format';
+import { t } from '../../i18n';
 
 export default function MessageList({ conversation, page, meId, onAction }) {
   const chat = useChatActions();
@@ -80,7 +81,7 @@ export default function MessageList({ conversation, page, meId, onAction }) {
         await new Promise((res) => setTimeout(res, 80)); // let React render the older page
       }
       if (!cancelled) {
-        ui.toast('Message not found');
+        ui.toast(t('msg.notFound'));
         chat.clearJump();
       }
     })();
@@ -138,7 +139,7 @@ export default function MessageList({ conversation, page, meId, onAction }) {
         })}
       </div>
       {(showDown || newBelow > 0) && (
-        <button onClick={() => scrollToBottom(true)} aria-label="Scroll to latest" className="absolute right-4 bottom-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-panel text-icon shadow-lg">
+        <button onClick={() => scrollToBottom(true)} aria-label={t('msg.scrollToLatest')} className="absolute right-4 bottom-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-panel text-icon shadow-lg">
           <ChevronDown size={22} />
           {newBelow > 0 && <span className="absolute -top-2 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-semibold text-white">{newBelow}</span>}
         </button>

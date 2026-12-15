@@ -1,5 +1,6 @@
 import { Lock } from 'lucide-react';
 import { Logo } from '../components/common/Logo';
+import { t } from '../i18n';
 
 export default function AuthLayout({ title, subtitle, children, footer }) {
   return (
@@ -16,7 +17,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
         </div>
         {footer && <div className="mt-5 text-center text-sm text-ink-2">{footer}</div>}
         <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-ink-2">
-          <Lock size={12} /> Passwords are hashed with bcrypt · sessions use secure httpOnly cookies
+          <Lock size={12} /> {t('auth.secureNote')}
         </p>
       </div>
     </div>

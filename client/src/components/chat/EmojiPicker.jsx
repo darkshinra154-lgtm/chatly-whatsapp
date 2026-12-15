@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ALL_EMOJIS } from '../../utils/emojis';
+import { t } from '../../i18n';
 
 export default function EmojiPicker({ onSelect, compact = false }) {
   const [cat, setCat] = useState(ALL_EMOJIS[0].id);
@@ -8,7 +9,7 @@ export default function EmojiPicker({ onSelect, compact = false }) {
     <div className={`flex flex-col bg-panel ${compact ? 'h-64 w-[min(330px,92vw)] rounded-xl shadow-xl dark:bg-[#233138]' : 'h-64 border-t border-line md:h-72'}`}>
       <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-line px-2 py-1.5">
         {ALL_EMOJIS.map((c) => (
-          <button key={c.id} onClick={() => setCat(c.id)} title={c.label} className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg text-xl ${cat === c.id ? 'bg-brand/15' : 'hover:bg-hover'}`}>
+          <button key={c.id} onClick={() => setCat(c.id)} title={t(`emoji.${c.id}`)} className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg text-xl ${cat === c.id ? 'bg-brand/15' : 'hover:bg-hover'}`}>
             {c.icon}
           </button>
         ))}
