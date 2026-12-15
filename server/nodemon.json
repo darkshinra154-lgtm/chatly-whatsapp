@@ -1,5 +1,11 @@
 {
-  "watch": ["."],
-  "ignore": ["uploads/*", "tests/*"],
+  "watch": [
+    "."
+  ],
+  "ignore": [
+    "uploads/*",
+    "tests/*",
+    "data/*"
+  ],
   "ext": "js,json"
 }
