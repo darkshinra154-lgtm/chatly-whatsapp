@@ -69,6 +69,7 @@ export default function Composer({ conversation, replyTo, onCancelReply, editing
     el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
   }, [text]);
 
+  const allowTyping = conversation.type !== 'channel';
   const stopTyping = () => {
     clearTimeout(typingRef.current.timer);
     if (typingRef.current.active) chat.sendTyping(conversation.id, false);
@@ -78,6 +79,7 @@ export default function Composer({ conversation, replyTo, onCancelReply, editing
 
   // Tell others that I'm recording audio
   useEffect(() => {
+    if (!allowTyping) return;
     if (recorder.state === 'recording') chat.sendTyping(conversation.id, true, 'recording');
     else chat.sendTyping(conversation.id, false, 'recording');
   }, [recorder.state]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -85,7 +87,7 @@ export default function Composer({ conversation, replyTo, onCancelReply, editing
   const onChange = (e) => {
     setText(e.target.value);
     if (editing) return;
-    if (!typingRef.current.active && e.target.value.trim()) {
+    if (allowTyping && !typingRef.current.active && e.target.value.trim()) {
       typingRef.current.active = true;
       chat.sendTyping(conversation.id, true);
     }

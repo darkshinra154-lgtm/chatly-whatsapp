@@ -235,6 +235,15 @@ export function IconTrash(props) {
   );
 }
 
+export function IconChannel(props) {
+  return (
+    <Svg {...props}>
+      <path d="M14.2 4.6 6.7 9.2H4.5A1.5 1.5 0 0 0 3 10.7v2.6a1.5 1.5 0 0 0 1.5 1.5h2.2l7.5 4.6a.75.75 0 0 0 1.1-.65V5.25a.75.75 0 0 0-1.1-.65Z" />
+      <path d="M18.5 9a4.5 4.5 0 0 1 0 6" />
+    </Svg>
+  );
+}
+
 /** Curved bubble tail, WhatsApp-style. Fill matches the bubble colour. */
 export function BubbleTail({ mine = false, className = '', style }) {
   return (

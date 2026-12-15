@@ -31,8 +31,8 @@ export default function ChatsSection({ archived = false, onNavigate }) {
   const [results, setResults] = useState(null);
   const [searching, setSearching] = useState(false);
 
-  const archivedCount = Object.values(conversations).filter((c) => c.archived).length;
-  const archivedUnread = Object.values(conversations).filter((c) => c.archived && c.unreadCount > 0).length;
+  const archivedCount = Object.values(conversations).filter((c) => c.archived && c.type !== 'channel').length;
+  const archivedUnread = Object.values(conversations).filter((c) => c.archived && c.unreadCount > 0 && c.type !== 'channel').length;
 
   useEffect(() => {
     if (!debounced) {
@@ -80,7 +80,7 @@ export default function ChatsSection({ archived = false, onNavigate }) {
     [chat, ui]
   );
 
-  const filtered = list.filter((c) => (filter === 'unread' ? c.unreadCount > 0 : filter === 'groups' ? c.type === 'group' : true));
+  const filtered = list.filter((c) => c.type !== 'channel' && (filter === 'unread' ? c.unreadCount > 0 : filter === 'groups' ? c.type === 'group' : true));
 
   const menuItems = [
     { label: 'New group', icon: Users, onClick: () => onNavigate('newGroup') },
@@ -96,8 +96,8 @@ export default function ChatsSection({ archived = false, onNavigate }) {
   ];
 
   const counts = {
-    all: list.filter((c) => !c.archived).length,
-    unread: list.filter((c) => !c.archived && c.unreadCount > 0).length,
+    all: list.filter((c) => !c.archived && c.type !== 'channel').length,
+    unread: list.filter((c) => !c.archived && c.unreadCount > 0 && c.type !== 'channel').length,
     groups: list.filter((c) => !c.archived && c.type === 'group').length,
   };
 

@@ -17,7 +17,7 @@ const memberSettingSchema = new Schema(
 
 const conversationSchema = new Schema(
   {
-    type: { type: String, enum: ['private', 'group'], required: true },
+    type: { type: String, enum: ['private', 'group', 'channel'], required: true },
     participants: [{ type: Types.ObjectId, ref: 'User', required: true }],
     // "userA_userB" (sorted) – guarantees only one private chat per pair
     privateKey: { type: String, unique: true, sparse: true },

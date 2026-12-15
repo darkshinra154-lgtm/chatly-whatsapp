@@ -4,7 +4,7 @@ import { useCall } from '../../context/CallContext';
 import { useUI } from '../../context/UIContext';
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
-import { groupApi } from '../../services/api';
+import { groupApi, channelsApi } from '../../services/api';
 import { Avatar, IconButton, Menu } from '../common/ui';
 import { IconMenu, IconPhone, IconSearch, IconVideo } from '../common/icons';
 import { lastSeenText } from '../../utils/format';
@@ -16,7 +16,8 @@ export default function ChatHeader({ conversation: c, typing, onSearch }) {
   const { connected } = useSocket();
   const ui = useUI();
   const other = c.type === 'private' ? c.participants.find((p) => p.id === c.otherUserId) : null;
-  const typers = Object.values(typing || {});
+  const isChannel = c.type === 'channel';
+  const typers = isChannel ? [] : Object.values(typing || {});
 
   let subtitle;
   if (!connected) subtitle = 'connecting…';
@@ -29,7 +30,8 @@ export default function ChatHeader({ conversation: c, typing, onSearch }) {
         {c.type === 'group' ? `${t.name.split(' ')[0]} is ${verb}` : verb}
       </span>
     );
-  } else if (other) subtitle = lastSeenText(other) || 'tap here for contact info';
+  } else if (isChannel) subtitle = `channel · ${(c.followersCount || c.participants.length || 1).toLocaleString()} follower${(c.followersCount || c.participants.length || 1) === 1 ? '' : 's'}`;
+  else if (other) subtitle = lastSeenText(other) || 'tap here for contact info';
   else subtitle = c.participants.map((p) => (p.id === user.id ? 'You' : p.name)).join(', ');
 
   const action = async (name, extra) => {
@@ -60,10 +62,30 @@ export default function ChatHeader({ conversation: c, typing, onSearch }) {
 
   const inCall = call.status !== 'idle' && call.status !== 'ended';
 
+  const unfollowChannel = async () => {
+    if (!(await ui.confirm({ title: `Unfollow "${c.name}"?`, message: 'You will stop seeing its updates.', confirmLabel: 'Unfollow', danger: true }))) return;
+    try {
+      await channelsApi.unfollow(c.id);
+      chat.removeConversation(c.id);
+    } catch (err) {
+      ui.error(err.message);
+    }
+  };
+
+  const deleteChannel = async () => {
+    if (!(await ui.confirm({ title: `Delete "${c.name}"?`, message: 'The channel and its posts will be removed for everyone.', confirmLabel: 'Delete channel', danger: true }))) return;
+    try {
+      await channelsApi.remove(c.id);
+      chat.removeConversation(c.id);
+    } catch (err) {
+      ui.error(err.message);
+    }
+  };
+
   return (
     <header className="z-10 flex h-[60px] shrink-0 items-center gap-1 border-l border-line bg-panel-2 px-2 md:h-[64px] md:px-4">
       <IconButton icon={ArrowLeft} label="Back" onClick={chat.closeChat} className="md:hidden" />
-      <button onClick={() => chat.setInfoOpen(true)} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg py-1 text-left" title="Contact info">
+      <button onClick={() => !isChannel && chat.setInfoOpen(true)} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg py-1 text-left" title={isChannel ? c.name : 'Contact info'}>
         <Avatar user={other || { id: c.id, name: c.name, avatar: c.avatar }} group={c.type === 'group' && !c.avatar} size={40} />
         <div className="min-w-0">
           <div className="truncate text-[16px] font-medium">{c.name}</div>
@@ -80,13 +102,19 @@ export default function ChatHeader({ conversation: c, typing, onSearch }) {
       <Menu
         trigger={<IconButton icon={IconMenu} label="More options" />}
         items={[
-          { label: c.type === 'group' ? 'Group info' : 'Contact info', icon: Info, onClick: () => chat.setInfoOpen(true) },
+          !isChannel && { label: c.type === 'group' ? 'Group info' : 'Contact info', icon: Info, onClick: () => chat.setInfoOpen(true) },
           { label: 'Search', icon: IconSearch, onClick: onSearch },
           c.muted ? { label: 'Unmute notifications', icon: Bell, onClick: () => action('unmute') } : { label: 'Mute notifications', icon: BellOff, onClick: () => action('mute') },
           c.pinned ? { label: 'Unpin chat', icon: PinOff, onClick: () => action('unpin') } : { label: 'Pin chat', icon: Pin, onClick: () => action('pin') },
           { label: c.archived ? 'Unarchive chat' : 'Archive chat', icon: Archive, onClick: () => action(c.archived ? 'unarchive' : 'archive') },
           { label: 'Clear chat', icon: Eraser, onClick: () => action('clear') },
-          c.type === 'private' ? { label: 'Delete chat', icon: Trash2, danger: true, onClick: () => action('delete') } : { label: 'Exit group', icon: LogOut, danger: true, onClick: leave },
+          isChannel
+            ? c.admins?.includes(user.id)
+              ? { label: 'Delete channel', icon: Trash2, danger: true, onClick: deleteChannel }
+              : { label: 'Unfollow channel', icon: LogOut, danger: true, onClick: unfollowChannel }
+            : c.type === 'private'
+              ? { label: 'Delete chat', icon: Trash2, danger: true, onClick: () => action('delete') }
+              : { label: 'Exit group', icon: LogOut, danger: true, onClick: leave },
         ]}
       />
     </header>

@@ -88,6 +88,9 @@ async function sendMessage(user, { conversationId, type = 'text', text = '', med
   if (conv.type === 'group' && conv.settings?.onlyAdminsCanSend && !conv.isAdmin(user._id)) {
     throw forbidden('Only admins can send messages to this group');
   }
+  if (conv.type === 'channel' && !conv.isAdmin(user._id)) {
+    throw forbidden('Only the channel owner can post');
+  }
   if (conv.type === 'private') {
     const otherId = conv.participants.map(String).find((p) => p !== String(user._id));
     if (otherId) {
