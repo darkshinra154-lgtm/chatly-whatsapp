@@ -84,12 +84,14 @@ jobs:
           java-version: '17'
           cache: gradle
           cache-dependency-path: android/gradle/wrapper/gradle-wrapper.properties
-      - uses: android-actions/setup-android@v3
-        with:
-          android-sdk: |
-            platform-tools
-            platforms;android-35
-          build-tools: 34.0.0
+      - name: Setup Android SDK
+        shell: bash
+        run: |
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' | head -1)
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" 'platform-tools' 'platforms;android-35' 'build-tools;34.0.0'
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
       - run: ./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleDebug --no-daemon
 
   e2e-dev:
