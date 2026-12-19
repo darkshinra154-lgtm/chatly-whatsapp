@@ -5,12 +5,17 @@ one starts a chat with the other, and both send and receive messages in real tim
 Run with the app already started via `npm run dev` (client on http://localhost:5173).
 """
 import os
+import re
 import sys
 import time
 from playwright.sync_api import sync_playwright, expect
 
 BASE = os.environ.get('BASE_URL', 'http://localhost:5173')
 RUN = str(int(time.time()))[-6:]
+NEW_CHAT = '[aria-label="New chat"]:visible, [aria-label="New conversation"]:visible, [aria-label="محادثة جديدة"]:visible'
+USER_SEARCH = 'input[placeholder="Search name, username, email or phone"], input[placeholder="Search by name, username, email or phone"], input[placeholder="ابحث بالاسم أو اسم المستخدم أو البريد أو الهاتف"]'
+MESSAGE_BOX = 'textarea[placeholder="Type a message"], textarea[placeholder="Write a letter"], textarea[placeholder="اكتب رسالة"]'
+START_CHAT = re.compile(r'Start a conversation|ابدأ محادثة')
 USERS = [
     {'name': 'Test Alpha', 'email': f'alpha{RUN}@e2e.test', 'phone': f'+92300{RUN}1'[:14], 'password': 'Passw0rd!e2e'},
     {'name': 'Test Bravo', 'email': f'bravo{RUN}@e2e.test', 'phone': f'+92301{RUN}2'[:14], 'password': 'Passw0rd!e2e'},
@@ -22,14 +27,14 @@ def register(page, u):
     for field in ('name', 'email', 'phone', 'password'):
         page.locator(f'input[name="{field}"]').fill(u[field])
     page.locator('input[name="confirmPassword"]').fill(u['password'])
-    page.get_by_role('button', name='Create account').click()
-    page.wait_for_selector('text=No chats yet', timeout=30000)
+    page.locator('button[type="submit"]').click()
+    page.wait_for_selector(NEW_CHAT, timeout=30000)
     # the socket must connect (the welcome pane says so)
-    expect(page.get_by_text('🟢 Connected').first).to_be_visible(timeout=30000)
+    expect(page.get_by_text(re.compile(r'🟢 (Connected|Online|متصل)')).first).to_be_visible(timeout=30000)
 
 
 def send(page, text):
-    box = page.locator('textarea[placeholder="Type a message"]')
+    box = page.locator(MESSAGE_BOX)
     box.click()
     box.fill(text)
     page.keyboard.press('Enter')
@@ -51,8 +56,8 @@ def main():
             register(b, USERS[1])
             print('both registered and connected')
 
-            a.locator('[aria-label="New chat"]:visible').first.click()
-            search = a.locator('input[placeholder="Search name, username, email or phone"]')
+            a.get_by_role('button', name=START_CHAT).first.click()
+            search = a.locator(USER_SEARCH)
             search.fill('Bravo')
             a.locator('button', has_text=USERS[1]['name']).first.click(timeout=15000)
 

@@ -37,20 +37,21 @@ jobs:
       - run: npm test
       - name: "Seed demo accounts with the README command (run twice: create, then reset)"
         working-directory: .
-        env:
-          MONGODB_URI: mongodb://127.0.0.1:27017/chatly_seedcheck
         run: |
           npm run seed -- --password=FirstPass123
           npm run seed -- --password=SecondPass456
           cd server && node -e "
-            const mongoose = require('mongoose'); const bcrypt = require('bcryptjs');
+            const bcrypt = require('bcryptjs');
+            const { connectDB, disconnectDB } = require('./config/db');
+            const { User } = require('./models');
             (async () => {
-              await mongoose.connect(process.env.MONGODB_URI);
-              const u = await mongoose.connection.db.collection('users').findOne({ email: 'ali@example.com' });
+              await connectDB();
+              const u = await User.findOne({ email: 'ali@example.com' }).select('+passwordHash');
               const ok = u && await bcrypt.compare('SecondPass456', u.passwordHash);
               console.log(ok ? 'seed password check: OK' : 'seed password check: FAILED');
-              await mongoose.disconnect(); process.exit(ok ? 0 : 1);
-            })();"
+              await disconnectDB();
+              process.exit(ok ? 0 : 1);
+            })().catch((error) => { console.error(error); process.exit(1); });"
 
   client:
     name: Client lint, tests & build
@@ -69,6 +70,30 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  android:
+    name: Android lint, unit tests & APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: android/gradle/wrapper/gradle-wrapper.properties
+      - name: Setup Android SDK
+        shell: bash
+        run: |
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' | head -1)
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" 'platform-tools' 'platforms;android-35' 'build-tools;34.0.0'
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+      - run: ./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleDebug --no-daemon
 
   e2e-dev:
     name: "Two users chat via npm run dev (${{ matrix.os }})"

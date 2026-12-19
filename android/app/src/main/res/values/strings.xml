@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">شاتلي</string>
+    <string name="notification_channel_name">إشعارات شاتلي</string>
+    <string name="notification_channel_description">الرسائل والمكالمات الجديدة</string>
+</resources>

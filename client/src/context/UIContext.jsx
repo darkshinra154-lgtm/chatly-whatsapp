@@ -53,23 +53,23 @@ export function UIProvider({ children }) {
     <UIContext.Provider value={value}>
       {children}
       <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[70] flex flex-col items-center gap-2 px-4 md:bottom-6" aria-live="polite">
-        {toasts.map((t) => {
-          const Icon = icons[t.type];
+        {toasts.map((item) => {
+          const Icon = icons[item.type];
           return (
             <div
-              key={t.id}
+              key={item.id}
               onClick={() => {
-                t.onClick?.();
-                dismiss(t.id);
+                item.onClick?.();
+                dismiss(item.id);
               }}
-              className={`animate-fade-in pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg bg-[#323739] px-4 py-3 text-sm text-white shadow-xl ${t.onClick ? 'cursor-pointer' : ''}`}
+              className={`animate-fade-in pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg bg-[#323739] px-4 py-3 text-sm text-white shadow-xl ${item.onClick ? 'cursor-pointer' : ''}`}
             >
-              {t.avatar || <Icon size={18} className={t.type === 'error' ? 'text-red-300' : t.type === 'success' ? 'text-accent' : 'text-sky-300'} />}
+              {item.avatar || <Icon size={18} className={item.type === 'error' ? 'text-red-300' : item.type === 'success' ? 'text-accent' : 'text-sky-300'} />}
               <div className="min-w-0 flex-1">
-                {t.title && <div className="font-semibold">{t.title}</div>}
-                <div className="line-clamp-2 break-words opacity-95">{t.message}</div>
+                {item.title && <div className="font-semibold">{item.title}</div>}
+                <div className="line-clamp-2 break-words opacity-95">{item.message}</div>
               </div>
-              <button onClick={(e) => { e.stopPropagation(); dismiss(t.id); }} aria-label={t('common.dismiss')} className="opacity-70 hover:opacity-100">
+              <button onClick={(e) => { e.stopPropagation(); dismiss(item.id); }} aria-label={t('common.dismiss')} className="opacity-70 hover:opacity-100">
                 <X size={16} />
               </button>
             </div>
