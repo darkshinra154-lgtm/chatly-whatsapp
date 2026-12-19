@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { Ticks } from '../components/messages/Ticks';
 import { Avatar, EmptyState } from '../components/common/ui';
+import { UIProvider, useUI } from '../context/UIContext';
 import { t } from '../i18n';
 
 describe('components', () => {
@@ -29,5 +31,18 @@ describe('components', () => {
   it('renders empty states', () => {
     render(<EmptyState title={t('chats.noChats')} text={t('chats.noChatsText')} />);
     expect(screen.getByText(t('chats.noChats'))).toBeInTheDocument();
+  });
+
+  it('renders error toasts without crashing', () => {
+    function TriggerToast() {
+      const ui = useUI();
+      useEffect(() => {
+        ui.error('Test error');
+      }, [ui]);
+      return null;
+    }
+    render(<UIProvider><TriggerToast /></UIProvider>);
+    expect(screen.getByText('Test error')).toBeInTheDocument();
+    expect(screen.getByLabelText(t('common.dismiss'))).toBeInTheDocument();
   });
 });
