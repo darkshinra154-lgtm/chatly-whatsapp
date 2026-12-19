@@ -11,3 +11,10 @@ coverage/
 # JSON file database (runtime data)
 server/data/*
 !server/data/.gitkeep
+
+# Android
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/build/
+android/app/build/

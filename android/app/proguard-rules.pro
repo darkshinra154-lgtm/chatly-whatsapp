@@ -1,0 +1,4 @@
+-keepattributes Signature, *Annotation*
+-keep class com.chatly.android.data.remote.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**
