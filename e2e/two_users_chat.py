@@ -15,6 +15,7 @@ RUN = str(int(time.time()))[-6:]
 NEW_CHAT = '[aria-label="New chat"]:visible, [aria-label="New conversation"]:visible, [aria-label="محادثة جديدة"]:visible'
 USER_SEARCH = 'input[placeholder="Search name, username, email or phone"], input[placeholder="Search by name, username, email or phone"], input[placeholder="ابحث بالاسم أو اسم المستخدم أو البريد أو الهاتف"]'
 MESSAGE_BOX = 'textarea[placeholder="Type a message"], textarea[placeholder="Write a letter"], textarea[placeholder="اكتب رسالة"]'
+START_CHAT = re.compile(r'Start a conversation|ابدأ محادثة')
 USERS = [
     {'name': 'Test Alpha', 'email': f'alpha{RUN}@e2e.test', 'phone': f'+92300{RUN}1'[:14], 'password': 'Passw0rd!e2e'},
     {'name': 'Test Bravo', 'email': f'bravo{RUN}@e2e.test', 'phone': f'+92301{RUN}2'[:14], 'password': 'Passw0rd!e2e'},
@@ -55,7 +56,7 @@ def main():
             register(b, USERS[1])
             print('both registered and connected')
 
-            a.locator(NEW_CHAT).first.click()
+            a.get_by_role('button', name=START_CHAT).first.click()
             search = a.locator(USER_SEARCH)
             search.fill('Bravo')
             a.locator('button', has_text=USERS[1]['name']).first.click(timeout=15000)
