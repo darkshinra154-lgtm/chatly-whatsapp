@@ -12,9 +12,9 @@ from playwright.sync_api import sync_playwright, expect
 
 BASE = os.environ.get('BASE_URL', 'http://localhost:5173')
 RUN = str(int(time.time()))[-6:]
-NEW_CHAT = '[aria-label="New chat"]:visible, [aria-label="محادثة جديدة"]:visible'
-USER_SEARCH = 'input[placeholder="Search name, username, email or phone"], input[placeholder="ابحث بالاسم أو اسم المستخدم أو البريد أو الهاتف"]'
-MESSAGE_BOX = 'textarea[placeholder="Type a message"], textarea[placeholder="اكتب رسالة"]'
+NEW_CHAT = '[aria-label="New chat"]:visible, [aria-label="New conversation"]:visible, [aria-label="محادثة جديدة"]:visible'
+USER_SEARCH = 'input[placeholder="Search name, username, email or phone"], input[placeholder="Search by name, username, email or phone"], input[placeholder="ابحث بالاسم أو اسم المستخدم أو البريد أو الهاتف"]'
+MESSAGE_BOX = 'textarea[placeholder="Type a message"], textarea[placeholder="Write a letter"], textarea[placeholder="اكتب رسالة"]'
 USERS = [
     {'name': 'Test Alpha', 'email': f'alpha{RUN}@e2e.test', 'phone': f'+92300{RUN}1'[:14], 'password': 'Passw0rd!e2e'},
     {'name': 'Test Bravo', 'email': f'bravo{RUN}@e2e.test', 'phone': f'+92301{RUN}2'[:14], 'password': 'Passw0rd!e2e'},
@@ -29,7 +29,7 @@ def register(page, u):
     page.locator('button[type="submit"]').click()
     page.wait_for_selector(NEW_CHAT, timeout=30000)
     # the socket must connect (the welcome pane says so)
-    expect(page.get_by_text(re.compile(r'🟢 (Connected|متصل)')).first).to_be_visible(timeout=30000)
+    expect(page.get_by_text(re.compile(r'🟢 (Connected|Online|متصل)')).first).to_be_visible(timeout=30000)
 
 
 def send(page, text):
